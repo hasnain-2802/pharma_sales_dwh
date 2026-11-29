@@ -12,7 +12,7 @@
   "timezone": "browser",
   "schemaVersion": 39,
   "version": 1,
-  "refresh": "1m",
+  "refresh": "10s",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
@@ -35,24 +35,6 @@
   "templating": {
     "list": [
       {
-        "name": "region",
-        "type": "query",
-        "label": "Region",
-        "datasource": {
-          "type": "postgres",
-          "uid": "Staging-Postgres"
-        },
-        "query": "SELECT DISTINCT region FROM bi.regional_intelligence WHERE region IS NOT NULL ORDER BY 1",
-        "multi": false,
-        "includeAll": true,
-        "allValue": "ALL",
-        "current": {
-          "text": "All",
-          "value": "ALL"
-        },
-        "refresh": 1
-      },
-      {
         "name": "channel",
         "type": "query",
         "label": "Channel",
@@ -60,7 +42,7 @@
           "type": "postgres",
           "uid": "Staging-Postgres"
         },
-        "query": "SELECT DISTINCT channel FROM bi.channel_performance ORDER BY 1",
+        "query": "SELECT DISTINCT channel FROM mart.p1_channel ORDER BY 1",
         "multi": false,
         "includeAll": true,
         "allValue": "ALL",
@@ -85,267 +67,14 @@
       },
       "options": {
         "mode": "html",
-        "content": "\n<div style=\"display: flex; justify-content: space-between; align-items: center; background: linear-gradient(90deg, #181B1F 0%, #1e2228 100%); padding: 10px 18px; border-radius: 6px; border-left: 4px solid #3274D9; margin-bottom: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.3);\">\n  <div>\n    <div style=\"font-size: 16px; font-weight: 600; color: #FFFFFF; letter-spacing: 0.3px;\">Channel Revenue & Commercial Margin Cockpit</div>\n    <div style=\"font-size: 12px; color: #8E8E93; margin-top: 2px;\"><b>Primary Decision:</b> Where to protect or fix commercial margin &nbsp;|&nbsp; <b>Audience:</b> Commercial Director & Finance &nbsp;|&nbsp; <b>Coverage:</b> 2023\u20132026 &nbsp;|&nbsp; <b>Auto-Refresh:</b> 1m</div>\n  </div>\n  <div style=\"display: flex; gap: 8px;\">\n    <a href=\"/d/bi-channel-margin/channel-revenue-and-margin\" style=\"background: #22262E; color: #61AFFE; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3274D9;\">\ud83d\udcca Channel Margin</a>\n    <a href=\"/d/bi-hospital-forecast/hospital-forecast-vs-actual\" style=\"background: #22262E; color: #49DA9A; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #299C46;\">\ud83c\udfe5 Hospital Demand</a>\n    <a href=\"/d/bi-fast-slow/fast-vs-slow-movers\" style=\"background: #22262E; color: #FADE2A; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #EAB839;\">\u26a1 Fast / Slow</a>\n    <a href=\"/d/batch-ingestion/batch-ingestion-operations\" style=\"background: #22262E; color: #B3BAC5; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3A3F4B;\">\ud83d\udce6 Batch DE</a>\n    <a href=\"/d/streaming-ingestion/streaming-ingestion-operations\" style=\"background: #22262E; color: #B3BAC5; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3A3F4B;\">\ud83d\udce1 Streaming DE</a>\n    <a href=\"/d/storage-staging/storage-and-staging-health\" style=\"background: #22262E; color: #B3BAC5; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3A3F4B;\">\ud83d\uddc4\ufe0f Storage DE</a>\n    <a href=\"/d/query-performance/analytical-query-performance\" style=\"background: #22262E; color: #B3BAC5; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3A3F4B;\">\u26a1 Query DE</a>\n  </div>\n</div>\n"
+        "content": "\n<div style=\"display: flex; justify-content: space-between; align-items: center; background: linear-gradient(90deg, #181B1F 0%, #1e2228 100%); padding: 10px 18px; border-radius: 6px; border-left: 4px solid #3274D9; margin-bottom: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.3);\">\n  <div>\n    <div style=\"font-size: 16px; font-weight: 600; color: #FFFFFF; letter-spacing: 0.3px;\">Channel Revenue & Commercial Margin Cockpit</div>\n    <div style=\"font-size: 12px; color: #8E8E93; margin-top: 2px;\"><b>Primary Decision:</b> Where to protect or fix commercial margin &nbsp;|&nbsp; <b>Audience:</b> Commercial Director & Finance &nbsp;|&nbsp; <b>Coverage:</b> 2023–2026 &nbsp;|&nbsp; <b>Auto-Refresh:</b> 10s</div>\n  </div>\n  <div style=\"display: flex; gap: 8px;\">\n    <a href=\"/d/bi-channel-margin/channel-revenue-and-margin\" style=\"background: #22262E; color: #61AFFE; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3274D9;\">📊 Channel Margin</a>\n    <a href=\"/d/bi-hospital-forecast/hospital-forecast-vs-actual\" style=\"background: #22262E; color: #49DA9A; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #299C46;\">🏥 Hospital Demand</a>\n    <a href=\"/d/bi-fast-slow/fast-vs-slow-movers\" style=\"background: #22262E; color: #FADE2A; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #EAB839;\">⚡ Fast / Slow</a>\n    <a href=\"/d/batch-ingestion/batch-ingestion-operations\" style=\"background: #22262E; color: #B3BAC5; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3A3F4B;\">📦 Batch DE</a>\n    <a href=\"/d/streaming-ingestion/streaming-ingestion-operations\" style=\"background: #22262E; color: #B3BAC5; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3A3F4B;\">📡 Streaming DE</a>\n    <a href=\"/d/storage-staging/storage-and-staging-health\" style=\"background: #22262E; color: #B3BAC5; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3A3F4B;\">🗄️ Storage DE</a>\n    <a href=\"/d/query-performance/analytical-query-performance\" style=\"background: #22262E; color: #B3BAC5; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3A3F4B;\">⚡ Query DE</a>\n  </div>\n</div>\n"
       },
       "transparent": true
     },
     {
-      "id": 2,
-      "type": "stat",
-      "title": "Net Sales",
-      "description": "Total net commercial revenue. Target: $20.0M",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "targets": [
-        {
-          "rawSql": "SELECT total_net_sales AS \"value\" FROM bi.kpi_summary",
-          "format": "table",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "currencyUSD",
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "#EAB839",
-                "value": null
-              },
-              {
-                "color": "#73BF69",
-                "value": 20000000
-              }
-            ]
-          },
-          "mappings": []
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": ""
-        },
-        "colorMode": "background",
-        "graphMode": "area",
-        "textMode": "auto",
-        "text": {
-          "titleSize": 12,
-          "valueSize": 28
-        }
-      },
-      "gridPos": {
-        "h": 5,
-        "w": 6,
-        "x": 0,
-        "y": 2
-      }
-    },
-    {
-      "id": 3,
-      "type": "stat",
-      "title": "Gross Margin %",
-      "description": "Target: \u2265 35%. Overall (Net Sales \u2212 COGS) \u00f7 Net Sales \u00d7 100",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "targets": [
-        {
-          "rawSql": "SELECT overall_margin_pct AS \"value\" FROM bi.kpi_summary",
-          "format": "table",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "#E02F44",
-                "value": null
-              },
-              {
-                "color": "#EAB839",
-                "value": 30
-              },
-              {
-                "color": "#73BF69",
-                "value": 35
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": ""
-        },
-        "colorMode": "background",
-        "graphMode": "area",
-        "textMode": "auto",
-        "text": {
-          "titleSize": 12,
-          "valueSize": 28
-        }
-      },
-      "gridPos": {
-        "h": 5,
-        "w": 6,
-        "x": 6,
-        "y": 2
-      }
-    },
-    {
-      "id": 4,
-      "type": "stat",
-      "title": "Return Rate %",
-      "description": "Target: < 5%. Overall returned packs \u00f7 packs sold \u00d7 100",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "targets": [
-        {
-          "rawSql": "SELECT overall_return_rate_pct AS \"value\" FROM bi.kpi_summary",
-          "format": "table",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "#73BF69",
-                "value": null
-              },
-              {
-                "color": "#EAB839",
-                "value": 5
-              },
-              {
-                "color": "#E02F44",
-                "value": 8
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": ""
-        },
-        "colorMode": "background",
-        "graphMode": "area",
-        "textMode": "auto",
-        "text": {
-          "titleSize": 12,
-          "valueSize": 28
-        }
-      },
-      "gridPos": {
-        "h": 5,
-        "w": 6,
-        "x": 12,
-        "y": 2
-      }
-    },
-    {
-      "id": 5,
-      "type": "stat",
-      "title": "E-commerce RTS %",
-      "description": "Target: < 10%. E-commerce Return-to-Sender rate",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "targets": [
-        {
-          "rawSql": "SELECT rts_pct AS \"value\" FROM bi.channel_performance WHERE channel = 'E-commerce'",
-          "format": "table",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "#73BF69",
-                "value": null
-              },
-              {
-                "color": "#EAB839",
-                "value": 10
-              },
-              {
-                "color": "#E02F44",
-                "value": 25
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": ""
-        },
-        "colorMode": "background",
-        "graphMode": "area",
-        "textMode": "auto",
-        "text": {
-          "titleSize": 12,
-          "valueSize": 28
-        }
-      },
-      "gridPos": {
-        "h": 5,
-        "w": 6,
-        "x": 18,
-        "y": 2
-      }
-    },
-    {
       "id": 10,
       "type": "barchart",
-      "title": "Net Sales & Margin by Channel",
+      "title": "Revenue Split & Gross Margin by Channel",
       "description": "Sorted horizontal bars comparing net sales and gross margin per distribution channel",
       "datasource": {
         "type": "postgres",
@@ -353,7 +82,7 @@
       },
       "targets": [
         {
-          "rawSql": "SELECT channel AS \"Channel\", net_sales AS \"Net Sales (USD)\", gross_margin AS \"Gross Margin (USD)\", margin_pct AS \"Margin %\" FROM bi.channel_performance WHERE ('$channel' = 'ALL' OR channel = '$channel') ORDER BY net_sales DESC",
+          "rawSql": "SELECT channel AS \"Channel\", round(SUM(net_sales)::numeric, 2)::float AS \"Net Sales (USD)\", round(SUM(gross_margin)::numeric, 2)::float AS \"Gross Margin (USD)\" FROM mart.p1_channel WHERE ('$channel' = 'ALL' OR channel = '$channel') GROUP BY channel ORDER BY 2 DESC",
           "format": "table",
           "refId": "A"
         }
@@ -366,58 +95,7 @@
           },
           "custom": {}
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Net Sales (USD)"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "fixedColor": "#3274D9",
-                  "mode": "fixed"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Gross Margin (USD)"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "fixedColor": "#73BF69",
-                  "mode": "fixed"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Margin %"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "percent"
-              },
-              {
-                "id": "custom.hideFrom",
-                "value": {
-                  "tooltip": false,
-                  "viz": true,
-                  "legend": false
-                }
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "options": {
         "orientation": "horizontal",
@@ -439,142 +117,21 @@
         "h": 10,
         "w": 12,
         "x": 0,
-        "y": 7
-      }
-    },
-    {
-      "id": 11,
-      "type": "timeseries",
-      "title": "Monthly Revenue Trend",
-      "description": "Monthly Net Sales across all quarters with zero baseline. Click any point for detail.",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "targets": [
-        {
-          "rawSql": "SELECT (year_month || '-01')::date AS time, net_sales AS \"Net Sales (USD)\", gross_margin AS \"Gross Margin (USD)\", margin_pct AS \"Margin %\" FROM bi.monthly_sales_trend ORDER BY 1",
-          "format": "table",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "currencyUSD",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "smooth",
-            "fillOpacity": 12,
-            "pointSize": 4,
-            "showPoints": "auto",
-            "lineWidth": 2,
-            "axisSoftMin": 0,
-            "gradientMode": "opacity"
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Net Sales (USD)"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "fixedColor": "#3274D9",
-                  "mode": "fixed"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Gross Margin (USD)"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "fixedColor": "#73BF69",
-                  "mode": "fixed"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Margin %"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "percent"
-              },
-              {
-                "id": "custom.drawStyle",
-                "value": "line"
-              },
-              {
-                "id": "custom.lineStyle",
-                "value": {
-                  "fill": "dash",
-                  "dash": [
-                    10,
-                    10
-                  ]
-                }
-              },
-              {
-                "id": "custom.axisSoftMin",
-                "value": 0
-              },
-              {
-                "id": "custom.axisSoftMax",
-                "value": 50
-              },
-              {
-                "id": "custom.axisPlacement",
-                "value": "right"
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "gridPos": {
-        "h": 10,
-        "w": 12,
-        "x": 12,
-        "y": 7
+        "y": 10
       }
     },
     {
       "id": 20,
       "type": "table",
       "title": "Channel Detail",
-      "description": "Full channel metrics: transactions, revenue, margin, returns, and return-to-sender rates",
+      "description": "Channel metrics: transactions, net sales, gross margin, margin % and revenue share",
       "datasource": {
         "type": "postgres",
         "uid": "Staging-Postgres"
       },
       "targets": [
         {
-          "rawSql": "SELECT channel AS \"Channel\", txns AS \"Transactions\", net_sales AS \"Net Sales ($)\", margin_pct AS \"Margin %\", return_rate_pct AS \"Return Rate %\", rts_pct AS \"E-com RTS %\" FROM bi.channel_performance WHERE ('$channel' = 'ALL' OR channel = '$channel') ORDER BY net_sales DESC",
+          "rawSql": "SELECT channel AS \"Channel\", SUM(txns)::bigint AS \"Transactions\", round(SUM(net_sales)::numeric, 2)::float AS \"Net Sales ($)\", round(SUM(gross_margin)::numeric, 2)::float AS \"Gross Margin ($)\", round((100.0 * SUM(gross_margin) / NULLIF(SUM(net_sales), 0))::numeric, 2)::float AS \"Margin %\", round((100.0 * SUM(net_sales) / NULLIF(SUM(SUM(net_sales)) OVER (), 0))::numeric, 1)::float AS \"Revenue Share %\" FROM mart.p1_channel WHERE ('$channel' = 'ALL' OR channel = '$channel') GROUP BY channel ORDER BY 3 DESC",
           "format": "table",
           "refId": "A"
         }
@@ -594,134 +151,7 @@
             ]
           }
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Net Sales ($)"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "currencyUSD"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Margin %"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "percent"
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-background"
-                }
-              },
-              {
-                "id": "thresholds",
-                "value": {
-                  "mode": "absolute",
-                  "steps": [
-                    {
-                      "color": "#E02F44",
-                      "value": null
-                    },
-                    {
-                      "color": "#EAB839",
-                      "value": 30
-                    },
-                    {
-                      "color": "#73BF69",
-                      "value": 35
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Return Rate %"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "percent"
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-text"
-                }
-              },
-              {
-                "id": "thresholds",
-                "value": {
-                  "mode": "absolute",
-                  "steps": [
-                    {
-                      "color": "#73BF69",
-                      "value": null
-                    },
-                    {
-                      "color": "#EAB839",
-                      "value": 5
-                    },
-                    {
-                      "color": "#E02F44",
-                      "value": 8
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "E-com RTS %"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "percent"
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-text"
-                }
-              },
-              {
-                "id": "thresholds",
-                "value": {
-                  "mode": "absolute",
-                  "steps": [
-                    {
-                      "color": "#73BF69",
-                      "value": null
-                    },
-                    {
-                      "color": "#EAB839",
-                      "value": 10
-                    },
-                    {
-                      "color": "#E02F44",
-                      "value": 25
-                    }
-                  ]
-                }
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "options": {
         "showHeader": true,
@@ -734,103 +164,70 @@
         "h": 5,
         "w": 24,
         "x": 0,
-        "y": 17
-      }
-    },
-    {
-      "id": 30,
-      "type": "barchart",
-      "title": "Disease Category Revenue",
-      "description": "Net sales by disease category. Sorted descending.",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "targets": [
-        {
-          "rawSql": "SELECT CASE WHEN disease_category IS NULL OR disease_category = '' THEN 'Unclassified' ELSE disease_category END AS \"Disease Category\", net_sales AS \"Net Sales (USD)\" FROM bi.disease_sales ORDER BY net_sales DESC",
-          "format": "table",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "currencyUSD",
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#3274D9"
-          },
-          "custom": {}
-        },
-        "overrides": []
-      },
-      "options": {
-        "orientation": "horizontal",
-        "barWidth": 0.65,
-        "showValue": "always",
-        "stacking": "none",
-        "legend": {
-          "displayMode": "hidden"
-        },
-        "tooltip": {
-          "mode": "single"
-        },
-        "xTickLabelRotation": 0,
-        "xField": "Disease Category"
-      },
-      "gridPos": {
-        "h": 9,
-        "w": 12,
-        "x": 0,
-        "y": 22
+        "y": 20
       }
     },
     {
       "id": 31,
-      "type": "barchart",
-      "title": "Regional Sales Volume",
-      "description": "Total net sales by healthcare region",
+      "type": "bargauge",
+      "title": "Revenue Mix by Channel (%)",
+      "description": "Share of total net sales contributed by each channel",
       "datasource": {
         "type": "postgres",
         "uid": "Staging-Postgres"
       },
       "targets": [
         {
-          "rawSql": "SELECT region AS \"Region\", round(sum(coalesce(region_sales, 0))::numeric, 2) AS \"Net Sales (USD)\" FROM bi.regional_intelligence WHERE ('$region' = 'ALL' OR region = '$region') GROUP BY 1 ORDER BY 2 DESC",
+          "rawSql": "SELECT channel AS \"Channel\", round((100.0 * SUM(net_sales) / NULLIF(SUM(SUM(net_sales)) OVER (), 0))::numeric, 1)::float AS \"Share of Net Sales %\" FROM mart.p1_channel WHERE ('$channel' = 'ALL' OR channel = '$channel') GROUP BY channel ORDER BY 2 DESC",
           "format": "table",
           "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyUSD",
+          "unit": "suffix:%",
           "color": {
             "mode": "fixed",
             "fixedColor": "#20B2AA"
           },
-          "custom": {}
+          "custom": {},
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 1
         },
         "overrides": []
       },
       "options": {
+        "displayMode": "gradient",
+        "maxVizHeight": 300,
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "namePlacement": "auto",
         "orientation": "horizontal",
-        "barWidth": 0.65,
-        "showValue": "always",
-        "stacking": "none",
-        "legend": {
-          "displayMode": "hidden"
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": true
         },
-        "tooltip": {
-          "mode": "single"
-        },
-        "xTickLabelRotation": 0,
-        "xField": "Region"
+        "showUnfilled": true,
+        "sizing": "auto",
+        "valueMode": "color"
       },
       "gridPos": {
         "h": 9,
         "w": 12,
         "x": 12,
-        "y": 22
+        "y": 25
       }
     },
     {
@@ -841,21 +238,501 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 31
+        "y": 34
       },
       "options": {
         "mode": "markdown",
-        "content": "*KPI Definitions: Net Sales = Gross \u2212 Discounts | Margin % = (Net Sales \u2212 COGS) \u00f7 Net Sales \u00d7 100 | Return Rate = Returned Packs \u00f7 Sold Packs \u00d7 100 | Source: bi.kpi_summary, bi.channel_performance, bi.monthly_sales_trend*"
+        "content": "*KPI definitions: Net Sales = Gross − Discounts | Gross Margin % = (Net Sales − COGS) ÷ Net Sales × 100 | Source: mart.p1_channel (published by the Phase 1 refresh)*"
       },
       "transparent": true
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Net Sales",
+      "description": "",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT COALESCE(SUM(net_sales), 0)::float AS \"value\" FROM mart.p1_channel WHERE ('$channel' = 'ALL' OR channel = '$channel')",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3274D9"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 24
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 6,
+        "h": 5
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Gross Margin %",
+      "description": "",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT round((100.0 * SUM(gross_margin) / NULLIF(SUM(net_sales), 0))::numeric, 2)::float AS \"value\" FROM mart.p1_channel WHERE ('$channel' = 'ALL' OR channel = '$channel')",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#1F9E89"
+          },
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 24
+        }
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 5,
+        "w": 6,
+        "h": 5
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Transactions",
+      "description": "",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT COALESCE(SUM(txns), 0)::bigint AS \"value\" FROM mart.p1_channel WHERE ('$channel' = 'ALL' OR channel = '$channel')",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FF9830"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 24
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 6,
+        "h": 5
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "E-commerce Revenue Share %",
+      "description": "",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT round((100.0 * SUM(net_sales) FILTER (WHERE channel = 'E-commerce') / NULLIF(SUM(net_sales), 0))::numeric, 1)::float AS \"value\" FROM mart.p1_channel",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#8F3BB8"
+          },
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 24
+        }
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 5,
+        "w": 6,
+        "h": 5
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Monthly Net Sales by Channel",
+      "description": "",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT (year_month || '-01')::date AS time, channel AS metric, round(SUM(net_sales)::numeric, 2)::float AS \"Net Sales (USD)\" FROM mart.p1_channel WHERE year_month ~ '^[0-9]{4}-[0-9]{2}$' AND ('$channel' = 'ALL' OR channel = '$channel') GROUP BY 1, 2 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 10,
+        "w": 12,
+        "h": 10
+      }
+    },
+    {
+      "id": 30,
+      "type": "timeseries",
+      "title": "Monthly Gross Margin % by Channel",
+      "description": "",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT (year_month || '-01')::date AS time, channel AS metric, round((100.0 * SUM(gross_margin) / NULLIF(SUM(net_sales), 0))::numeric, 2)::float AS \"Gross Margin %\" FROM mart.p1_channel WHERE year_month ~ '^[0-9]{4}-[0-9]{2}$' AND ('$channel' = 'ALL' OR channel = '$channel') GROUP BY 1, 2 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 12,
+        "h": 9
+      }
+    },
+    {
+      "id": 900,
+      "type": "stat",
+      "title": "Refresh cycle (0 = baseline)",
+      "description": "Number of refreshes published to the mart since the baseline publish. Source: mart.p1_refresh_status",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT GREATEST(COUNT(DISTINCT published_at) - 1, 0)::int AS \"value\" FROM mart.p1_refresh_status",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3274D9"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 24
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 2,
+        "w": 6,
+        "h": 3
+      }
+    },
+    {
+      "id": 901,
+      "type": "stat",
+      "title": "Last refreshed",
+      "description": "Time since the mart was last published. Source: mart.p1_refresh_status",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT (EXTRACT(EPOCH FROM MAX(published_at)) * 1000)::bigint AS \"value\" FROM mart.p1_refresh_status",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeFromNow",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#1F9E89"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 24
+        }
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 2,
+        "w": 6,
+        "h": 3
+      }
+    },
+    {
+      "id": 902,
+      "type": "stat",
+      "title": "Sales fact rows",
+      "description": "Rows in fact_pharmacy_sale at the last publish",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT row_count::bigint AS \"value\" FROM mart.p1_refresh_status WHERE table_name = 'fact_pharmacy_sale' ORDER BY published_at DESC LIMIT 1",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FF9830"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 24
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 2,
+        "w": 6,
+        "h": 3
+      }
+    },
+    {
+      "id": 903,
+      "type": "stat",
+      "title": "Demand fact rows",
+      "description": "Rows in fact_hospital_demand at the last publish",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT row_count::bigint AS \"value\" FROM mart.p1_refresh_status WHERE table_name = 'fact_hospital_demand' ORDER BY published_at DESC LIMIT 1",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#8F3BB8"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 24
+        }
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 2,
+        "w": 6,
+        "h": 3
+      }
     }
   ],
   "annotations": {
     "list": []
   },
   "time": {
-    "from": "now-3y",
-    "to": "now"
+    "from": "2023-01-01T00:00:00.000Z",
+    "to": "2026-12-31T23:59:59.000Z"
   },
   "timepicker": {
     "refresh_intervals": [

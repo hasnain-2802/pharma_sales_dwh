@@ -36,7 +36,7 @@
           "showLineNumbers": false,
           "showMiniMap": false
         },
-        "content": "\n<div style=\"display: flex; justify-content: space-between; align-items: center; background: linear-gradient(90deg, #181B1F 0%, #1e2228 100%); padding: 10px 18px; border-radius: 6px; border-left: 4px solid #3274D9; margin-bottom: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.3);\">\n  <div>\n    <div style=\"font-size: 16px; font-weight: 600; color: #FFFFFF; letter-spacing: 0.3px;\">Analytical Query Optimization & Benchmark Cockpit</div>\n    <div style=\"font-size: 12px; color: #8E8E93; margin-top: 2px;\"><b>Primary Decision:</b> Verify OLAP indexing, materialization speedup factors, and sub-second query SLAs &nbsp;|&nbsp; <b>Audience:</b> Analytics Engineers & Stakeholders &nbsp;|&nbsp; <b>Coverage:</b> 2023–2026 &nbsp;|&nbsp; <b>Auto-Refresh:</b> 1m</div>\n  </div>\n  <div style=\"display: flex; gap: 8px;\">\n    <a href=\"/d/bi-channel-margin/channel-revenue-and-margin\" style=\"background: #22262E; color: #61AFFE; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3274D9;\">📊 Channel Margin</a>\n    <a href=\"/d/bi-hospital-forecast/hospital-forecast-vs-actual\" style=\"background: #22262E; color: #49DA9A; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #299C46;\">🏥 Hospital Demand</a>\n    <a href=\"/d/bi-fast-slow/fast-vs-slow-movers\" style=\"background: #22262E; color: #FADE2A; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #EAB839;\">⚡ Fast / Slow</a>\n    <a href=\"/d/batch-ingestion/batch-ingestion-operations\" style=\"background: #22262E; color: #B3BAC5; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3A3F4B;\">📦 Batch DE</a>\n    <a href=\"/d/streaming-ingestion/streaming-ingestion-operations\" style=\"background: #22262E; color: #B3BAC5; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3A3F4B;\">📡 Streaming DE</a>\n    <a href=\"/d/storage-staging/storage-and-staging-health\" style=\"background: #22262E; color: #B3BAC5; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3A3F4B;\">🗄️ Storage DE</a>\n    <a href=\"/d/query-performance/analytical-query-performance\" style=\"background: #22262E; color: #B3BAC5; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3A3F4B;\">⚡ Query DE</a>\n  </div>\n</div>\n",
+        "content": "\n<div style=\"display: flex; justify-content: space-between; align-items: center; background: linear-gradient(90deg, #181B1F 0%, #1e2228 100%); padding: 10px 18px; border-radius: 6px; border-left: 4px solid #3274D9; margin-bottom: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.3);\">\n  <div>\n    <div style=\"font-size: 16px; font-weight: 600; color: #FFFFFF; letter-spacing: 0.3px;\">Analytical Query Optimization & Benchmark Cockpit</div>\n    <div style=\"font-size: 12px; color: #8E8E93; margin-top: 2px;\"><b>Primary Decision:</b> Verify OLAP indexing, materialization speedup factors, and sub-second query SLAs &nbsp;|&nbsp; <b>Audience:</b> Analytics Engineers & Stakeholders &nbsp;|&nbsp; <b>Coverage:</b> 2023–2026 &nbsp;|&nbsp; <b>Auto-Refresh:</b> 10s</div>\n  </div>\n  <div style=\"display: flex; gap: 8px;\">\n    <a href=\"/d/bi-channel-margin/channel-revenue-and-margin\" style=\"background: #22262E; color: #61AFFE; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3274D9;\">📊 Channel Margin</a>\n    <a href=\"/d/bi-hospital-forecast/hospital-forecast-vs-actual\" style=\"background: #22262E; color: #49DA9A; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #299C46;\">🏥 Hospital Demand</a>\n    <a href=\"/d/bi-fast-slow/fast-vs-slow-movers\" style=\"background: #22262E; color: #FADE2A; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #EAB839;\">⚡ Fast / Slow</a>\n    <a href=\"/d/batch-ingestion/batch-ingestion-operations\" style=\"background: #22262E; color: #B3BAC5; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3A3F4B;\">📦 Batch DE</a>\n    <a href=\"/d/streaming-ingestion/streaming-ingestion-operations\" style=\"background: #22262E; color: #B3BAC5; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3A3F4B;\">📡 Streaming DE</a>\n    <a href=\"/d/storage-staging/storage-and-staging-health\" style=\"background: #22262E; color: #B3BAC5; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3A3F4B;\">🗄️ Storage DE</a>\n    <a href=\"/d/query-performance/analytical-query-performance\" style=\"background: #22262E; color: #B3BAC5; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3A3F4B;\">⚡ Query DE</a>\n  </div>\n</div>\n",
         "mode": "html"
       },
       "pluginVersion": "10.4.2",
@@ -50,7 +50,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 3
+        "y": 6
       },
       "id": 100,
       "title": "Executive Latency & Workload KPIs",
@@ -90,7 +90,7 @@
         "h": 4,
         "w": 4,
         "x": 0,
-        "y": 4
+        "y": 7
       },
       "id": 2,
       "options": {
@@ -117,7 +117,7 @@
       "targets": [
         {
           "format": "table",
-          "rawSql": "SELECT count(*) AS \"Total Runs\" FROM ops.query_log",
+          "rawSql": "SELECT count(*) AS \"Total Runs\" FROM ops.query_log WHERE query_name ~ '^[QC][0-9]'",
           "refId": "A"
         }
       ],
@@ -126,7 +126,7 @@
     },
     {
       "datasource": {
-        "type": "grafana-postgresql-datasource",
+        "type": "postgres",
         "uid": "Staging-Postgres"
       },
       "description": "Mean execution duration across all successful analytical queries",
@@ -150,7 +150,8 @@
               }
             ]
           },
-          "unit": "ms"
+          "unit": "ms",
+          "decimals": 2
         },
         "overrides": []
       },
@@ -158,7 +159,7 @@
         "h": 4,
         "w": 4,
         "x": 4,
-        "y": 4
+        "y": 7
       },
       "id": 3,
       "options": {
@@ -185,13 +186,13 @@
       "targets": [
         {
           "datasource": {
-            "type": "grafana-postgresql-datasource",
+            "type": "postgres",
             "uid": "Staging-Postgres"
           },
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT ROUND(SUM(avg_ms::numeric * runs) / NULLIF(SUM(runs), 0) / 1000, 3)::float AS \"Avg execution time (s)\"\r\nFROM ops.v_query_summary",
+          "rawSql": "SELECT ROUND(SUM(avg_ms::numeric * runs) / NULLIF(SUM(runs), 0), 2)::float AS \"Avg execution time (ms)\" FROM ops.v_query_summary WHERE query_name ~ '^[QC][0-9]'",
           "refId": "A",
           "sql": {
             "columns": [
@@ -252,7 +253,7 @@
         "h": 4,
         "w": 4,
         "x": 8,
-        "y": 4
+        "y": 7
       },
       "id": 4,
       "options": {
@@ -279,7 +280,7 @@
       "targets": [
         {
           "format": "table",
-          "rawSql": "SELECT round(percentile_cont(0.95) within group (order by duration_ms)::numeric, 1) AS \"P95 (ms)\" FROM ops.query_log WHERE status = 'SUCCESS'",
+          "rawSql": "SELECT round(percentile_cont(0.95) within group (order by duration_ms)::numeric, 1) AS \"P95 (ms)\" FROM ops.query_log WHERE status = 'SUCCESS' AND query_name ~ '^[QC][0-9]'",
           "refId": "A"
         }
       ],
@@ -323,7 +324,7 @@
         "h": 4,
         "w": 4,
         "x": 12,
-        "y": 4
+        "y": 7
       },
       "id": 5,
       "options": {
@@ -350,7 +351,7 @@
       "targets": [
         {
           "format": "table",
-          "rawSql": "SELECT round(percentile_cont(0.99) within group (order by duration_ms)::numeric, 1) AS \"P99 (ms)\" FROM ops.query_log WHERE status = 'SUCCESS'",
+          "rawSql": "SELECT round(percentile_cont(0.99) within group (order by duration_ms)::numeric, 1) AS \"P99 (ms)\" FROM ops.query_log WHERE status = 'SUCCESS' AND query_name ~ '^[QC][0-9]'",
           "refId": "A"
         }
       ],
@@ -392,7 +393,7 @@
         "h": 4,
         "w": 4,
         "x": 16,
-        "y": 4
+        "y": 7
       },
       "id": 6,
       "options": {
@@ -419,7 +420,7 @@
       "targets": [
         {
           "format": "table",
-          "rawSql": "SELECT round(avg(b.avg_ms / nullif(o.avg_ms, 0)), 1) AS \"Speedup (x)\" FROM ops.v_query_summary b JOIN ops.v_query_summary o ON b.query_name = o.query_name WHERE b.variant = 'base' AND o.variant = 'opt'",
+          "rawSql": "SELECT round(avg(b.avg_ms / nullif(o.avg_ms, 0)), 1) AS \"Speedup (x)\" FROM ops.v_query_summary b JOIN ops.v_query_summary o ON b.query_name = o.query_name WHERE b.variant = 'base' AND o.variant = 'opt' AND b.query_name ~ '^[QC][0-9]'",
           "refId": "A"
         }
       ],
@@ -461,7 +462,7 @@
         "h": 4,
         "w": 4,
         "x": 20,
-        "y": 4
+        "y": 7
       },
       "id": 7,
       "options": {
@@ -488,7 +489,7 @@
       "targets": [
         {
           "format": "table",
-          "rawSql": "SELECT round(100.0 * count(CASE WHEN status = 'FAILED' THEN 1 END) / nullif(count(*), 0), 2) AS \"Error Rate %\" FROM ops.query_log",
+          "rawSql": "SELECT round(100.0 * count(CASE WHEN status = 'FAILED' THEN 1 END) / nullif(count(*), 0), 2) AS \"Error Rate %\" FROM ops.query_log WHERE query_name ~ '^[QC][0-9]'",
           "refId": "A"
         }
       ],
@@ -501,7 +502,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 8
+        "y": 11
       },
       "id": 101,
       "title": "Query Benchmarking & Optimization Speedup",
@@ -589,10 +590,10 @@
         ]
       },
       "gridPos": {
-        "h": 9,
+        "h": 14,
         "w": 13,
         "x": 0,
-        "y": 9
+        "y": 12
       },
       "id": 10,
       "options": {
@@ -620,7 +621,7 @@
       "targets": [
         {
           "format": "table",
-          "rawSql": "SELECT b.query_name AS \"Query Benchmark\", b.avg_ms AS \"Base Scan (ms)\", o.avg_ms AS \"Optimized (ms)\" FROM ops.v_query_summary b JOIN ops.v_query_summary o ON b.query_name = o.query_name WHERE b.variant = 'base' AND o.variant = 'opt' ORDER BY b.avg_ms DESC",
+          "rawSql": "SELECT b.query_name AS \"Query Benchmark\", b.avg_ms AS \"Base Scan (ms)\", o.avg_ms AS \"Optimized (ms)\" FROM ops.v_query_summary b JOIN ops.v_query_summary o ON b.query_name = o.query_name WHERE b.variant = 'base' AND o.variant = 'opt' AND b.query_name ~ '^[QC][0-9]' ORDER BY b.avg_ms DESC",
           "refId": "A"
         }
       ],
@@ -629,7 +630,7 @@
     },
     {
       "datasource": {
-        "type": "grafana-postgresql-datasource",
+        "type": "postgres",
         "uid": "Staging-Postgres"
       },
       "description": "average execution time per widget",
@@ -653,15 +654,16 @@
               }
             ]
           },
-          "unit": "none"
+          "unit": "ms",
+          "decimals": 2
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 9,
+        "h": 14,
         "w": 11,
         "x": 13,
-        "y": 9
+        "y": 12
       },
       "id": 11,
       "options": {
@@ -686,13 +688,13 @@
       "targets": [
         {
           "datasource": {
-            "type": "grafana-postgresql-datasource",
+            "type": "postgres",
             "uid": "Staging-Postgres"
           },
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT query_name AS \"Widget / KPI query\",\r\n       ROUND(avg_ms::numeric / 1000, 3)::float AS \"Avg time (s)\"\r\nFROM ops.v_query_summary\r\nWHERE variant = 'base'\r\nORDER BY avg_ms DESC",
+          "rawSql": "SELECT query_name AS \"Widget / KPI query\", ROUND(avg_ms::numeric, 2)::float AS \"Avg time (ms)\" FROM ops.v_query_summary WHERE variant = 'base' AND query_name ~ '^[QC][0-9]' ORDER BY avg_ms DESC",
           "refId": "A",
           "sql": {
             "columns": [
@@ -713,7 +715,7 @@
           }
         }
       ],
-      "title": "Average Execution Time Per Widget",
+      "title": "Average Execution Time Per Widget (ms)",
       "type": "bargauge"
     },
     {
@@ -722,7 +724,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 18
+        "y": 26
       },
       "id": 102,
       "title": "Workload Trajectory & Performance Audit Grid",
@@ -733,7 +735,7 @@
         "type": "postgres",
         "uid": "Staging-Postgres"
       },
-      "description": "Daily executions tracked chronologically to evaluate system workload trends",
+      "description": "Queries executed per minute (benchmark runs Q1-Q8 and C1-C3, base + optimized, 3 repeats each). Each pipeline refresh appears as one point of about 51 queries; failed queries in red. Follows the dashboard time range.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -747,8 +749,8 @@
             "axisPlacement": "auto",
             "axisSoftMin": 0,
             "barAlignment": 0,
-            "drawStyle": "bars",
-            "fillOpacity": 12,
+            "drawStyle": "line",
+            "fillOpacity": 0,
             "gradientMode": "opacity",
             "hideFrom": {
               "legend": false,
@@ -756,13 +758,13 @@
               "viz": false
             },
             "insertNulls": false,
-            "lineInterpolation": "smooth",
-            "lineWidth": 2,
-            "pointSize": 4,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 9,
             "scaleDistribution": {
               "type": "linear"
             },
-            "showPoints": "auto",
+            "showPoints": "always",
             "spanNulls": false,
             "stacking": {
               "group": "A",
@@ -822,10 +824,10 @@
         ]
       },
       "gridPos": {
-        "h": 9,
+        "h": 21,
         "w": 10,
         "x": 0,
-        "y": 19
+        "y": 27
       },
       "id": 20,
       "options": {
@@ -843,11 +845,11 @@
       "targets": [
         {
           "format": "table",
-          "rawSql": "SELECT day::timestamp with time zone AS time, query_count AS \"Total Invocations\", failed AS \"Failed Queries\" FROM ops.v_query_daily ORDER BY day",
+          "rawSql": "SELECT date_trunc('minute', run_ts) AS time, count(*) AS \"Total Invocations\", count(*) FILTER (WHERE status = 'FAILED') AS \"Failed Queries\" FROM ops.query_log WHERE query_name ~ '^[QC][0-9]' AND $__timeFilter(run_ts) GROUP BY 1 ORDER BY 1",
           "refId": "A"
         }
       ],
-      "title": "Analytical Query Volume & Error Profile Over Time",
+      "title": "Analytical Query Volume & Errors (per minute)",
       "type": "timeseries"
     },
     {
@@ -919,10 +921,10 @@
         ]
       },
       "gridPos": {
-        "h": 9,
+        "h": 21,
         "w": 14,
         "x": 10,
-        "y": 19
+        "y": 27
       },
       "id": 21,
       "options": {
@@ -941,15 +943,259 @@
       "targets": [
         {
           "format": "table",
-          "rawSql": "SELECT query_name AS \"Benchmark Query\", variant AS \"Optimization Tier\", runs AS \"Runs Monitored\", avg_ms AS \"Avg Duration (ms)\", min_ms AS \"Min Duration (ms)\", error_rate_pct AS \"Error Rate %\", CASE WHEN avg_ms < 100 THEN 'Optimal' WHEN avg_ms < 500 THEN 'Acceptable' ELSE 'Tuning Required' END AS \"Performance Health\" FROM ops.v_query_summary ORDER BY query_name, variant",
+          "rawSql": "SELECT query_name AS \"Benchmark Query\", variant AS \"Optimization Tier\", runs AS \"Runs Monitored\", avg_ms AS \"Avg Duration (ms)\", min_ms AS \"Min Duration (ms)\", error_rate_pct AS \"Error Rate %\", CASE WHEN avg_ms < 100 THEN 'Optimal' WHEN avg_ms < 500 THEN 'Acceptable' ELSE 'Tuning Required' END AS \"Performance Health\" FROM ops.v_query_summary WHERE query_name ~ '^[QC][0-9]' ORDER BY query_name, variant",
           "refId": "A"
         }
       ],
       "title": "Detailed Query Benchmark Audit Matrix",
       "type": "table"
+    },
+    {
+      "id": 900,
+      "type": "stat",
+      "title": "Refresh cycle (0 = baseline)",
+      "description": "Number of refreshes published to the mart since the baseline publish. Source: mart.p1_refresh_status",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT GREATEST(COUNT(DISTINCT published_at) - 1, 0)::int AS \"value\" FROM mart.p1_refresh_status",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3274D9"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 24
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 6,
+        "h": 3
+      }
+    },
+    {
+      "id": 901,
+      "type": "stat",
+      "title": "Last refreshed",
+      "description": "Time since the mart was last published. Source: mart.p1_refresh_status",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT (EXTRACT(EPOCH FROM MAX(published_at)) * 1000)::bigint AS \"value\" FROM mart.p1_refresh_status",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeFromNow",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#1F9E89"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 24
+        }
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 3,
+        "w": 6,
+        "h": 3
+      }
+    },
+    {
+      "id": 902,
+      "type": "stat",
+      "title": "Sales fact rows",
+      "description": "Rows in fact_pharmacy_sale at the last publish",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT row_count::bigint AS \"value\" FROM mart.p1_refresh_status WHERE table_name = 'fact_pharmacy_sale' ORDER BY published_at DESC LIMIT 1",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FF9830"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 24
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 3,
+        "w": 6,
+        "h": 3
+      }
+    },
+    {
+      "id": 903,
+      "type": "stat",
+      "title": "Demand fact rows",
+      "description": "Rows in fact_hospital_demand at the last publish",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT row_count::bigint AS \"value\" FROM mart.p1_refresh_status WHERE table_name = 'fact_hospital_demand' ORDER BY published_at DESC LIMIT 1",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#8F3BB8"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 24
+        }
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 3,
+        "w": 6,
+        "h": 3
+      }
+    },
+    {
+      "id": 30,
+      "type": "timeseries",
+      "title": "Average Query Time per Run: Base vs Optimized (ms)",
+      "description": "Mean execution time of all benchmark queries per run, split by variant. Base scans should grow as each refresh adds data; optimized queries should stay flat.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "targets": [
+        {
+          "format": "time_series",
+          "refId": "A",
+          "rawSql": "SELECT date_trunc('minute', run_ts) AS time, variant AS metric, round(avg(duration_ms)::numeric, 2)::float AS \"Avg ms\" FROM ops.query_log WHERE status = 'SUCCESS' AND query_name ~ '^[QC][0-9]' AND $__timeFilter(run_ts) GROUP BY 1, 2 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "always",
+            "pointSize": 7,
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 48
+      }
     }
   ],
-  "refresh": "30s",
+  "refresh": "10s",
   "schemaVersion": 39,
   "tags": [
     "pharma",
@@ -962,7 +1208,7 @@
     "list": []
   },
   "time": {
-    "from": "now-3y",
+    "from": "now-6h",
     "to": "now"
   },
   "timepicker": {

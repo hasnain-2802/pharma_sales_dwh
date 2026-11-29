@@ -38,7 +38,7 @@
         "h": 4,
         "w": 6,
         "x": 0,
-        "y": 3
+        "y": 6
       },
       "fieldConfig": {
         "defaults": {
@@ -46,7 +46,7 @@
             "mode": "thresholds"
           },
           "mappings": [],
-          "noValue": "No batches logged yet. Trigger dag_02_ingestion",
+          "noValue": "No batches logged yet. Run dag_07_phase1_refresh",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -92,7 +92,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE status = 'SUCCESS') / NULLIF(COUNT(*), 0), 1)::float AS \"Success rate\" FROM ops.batch_ingestion_log",
+          "rawSql": "SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE status = 'SUCCESS') / NULLIF(COUNT(*), 0), 1)::float AS \"Success rate\" FROM (SELECT * FROM ops.batch_ingestion_log WHERE file_name <> 'api_stream') AS bl",
           "refId": "A"
         }
       ]
@@ -110,7 +110,7 @@
         "h": 4,
         "w": 6,
         "x": 6,
-        "y": 3
+        "y": 6
       },
       "fieldConfig": {
         "defaults": {
@@ -118,7 +118,7 @@
             "mode": "thresholds"
           },
           "mappings": [],
-          "noValue": "No batches logged yet. Trigger dag_02_ingestion",
+          "noValue": "No batches logged yet. Run dag_07_phase1_refresh",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -156,7 +156,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT COUNT(*)::int AS \"Batches\" FROM ops.batch_ingestion_log",
+          "rawSql": "SELECT COUNT(*)::int AS \"Batches\" FROM (SELECT * FROM ops.batch_ingestion_log WHERE file_name <> 'api_stream') AS bl",
           "refId": "A"
         }
       ]
@@ -174,7 +174,7 @@
         "h": 4,
         "w": 6,
         "x": 12,
-        "y": 3
+        "y": 6
       },
       "fieldConfig": {
         "defaults": {
@@ -182,7 +182,7 @@
             "mode": "thresholds"
           },
           "mappings": [],
-          "noValue": "No batches logged yet. Trigger dag_02_ingestion",
+          "noValue": "No batches logged yet. Run dag_07_phase1_refresh",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -220,7 +220,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT COALESCE(SUM(rows_loaded),0)::bigint AS \"Rows loaded\" FROM ops.batch_ingestion_log WHERE status = 'SUCCESS'",
+          "rawSql": "SELECT COALESCE(SUM(rows_loaded),0)::bigint AS \"Rows loaded\" FROM (SELECT * FROM ops.batch_ingestion_log WHERE file_name <> 'api_stream') AS bl WHERE status = 'SUCCESS'",
           "refId": "A"
         }
       ]
@@ -238,7 +238,7 @@
         "h": 4,
         "w": 6,
         "x": 18,
-        "y": 3
+        "y": 6
       },
       "fieldConfig": {
         "defaults": {
@@ -246,7 +246,7 @@
             "mode": "thresholds"
           },
           "mappings": [],
-          "noValue": "No batches logged yet. Trigger dag_02_ingestion",
+          "noValue": "No batches logged yet. Run dag_07_phase1_refresh",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -292,7 +292,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT ROUND(100.0 * COALESCE(SUM(rows_rejected),0) / NULLIF(SUM(rows_read),0), 2)::float AS \"Rejected %\" FROM ops.batch_ingestion_log",
+          "rawSql": "SELECT ROUND(100.0 * COALESCE(SUM(rows_rejected),0) / NULLIF(SUM(rows_read),0), 2)::float AS \"Rejected %\" FROM (SELECT * FROM ops.batch_ingestion_log WHERE file_name <> 'api_stream') AS bl",
           "refId": "A"
         }
       ]
@@ -300,8 +300,8 @@
     {
       "id": 6,
       "type": "bargauge",
-      "title": "Load duration by source file (s)",
-      "description": "Largest single load per source file, in seconds. All 7 sources shown; the longest bar is the bottleneck.",
+      "title": "Latest load duration by source file (s)",
+      "description": "Duration of the most recent successful load per source file, in seconds. Updates after every refresh; the longest bar is the bottleneck.",
       "datasource": {
         "type": "postgres",
         "uid": "Staging-Postgres"
@@ -310,7 +310,7 @@
         "h": 10,
         "w": 12,
         "x": 0,
-        "y": 7
+        "y": 10
       },
       "fieldConfig": {
         "defaults": {
@@ -321,7 +321,7 @@
           "min": 0,
           "unit": "s",
           "decimals": 2,
-          "noValue": "No batches logged yet. Trigger dag_02_ingestion",
+          "noValue": "No batches logged yet. Run dag_07_phase1_refresh",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -361,7 +361,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "WITH p(pfx) AS (VALUES ('01'),('02'),('03'),('04'),('05'),('06'),('07')), l AS (SELECT LEFT(source_name,2) AS pfx, MIN(source_name) AS source_name, MAX(duration_sec) AS v FROM ops.batch_ingestion_log WHERE status='SUCCESS' GROUP BY 1) SELECT COALESCE(l.source_name, p.pfx || ' (not loaded)') AS \"Source file\", COALESCE(l.v,0)::float AS \"Load duration (s)\" FROM p LEFT JOIN l ON l.pfx = p.pfx ORDER BY 2 DESC",
+          "rawSql": "WITH p(pfx) AS (VALUES ('01'),('02'),('03'),('04'),('05'),('06'),('07')), l AS (SELECT DISTINCT ON (LEFT(source_name,2)) LEFT(source_name,2) AS pfx, source_name, duration_sec AS v FROM ops.batch_ingestion_log WHERE file_name <> 'api_stream' AND status = 'SUCCESS' ORDER BY LEFT(source_name,2), start_ts DESC) SELECT COALESCE(l.source_name, p.pfx || ' (not loaded)') AS \"Source file\", COALESCE(l.v,0)::float AS \"Load duration (s)\" FROM p LEFT JOIN l ON l.pfx = p.pfx ORDER BY 2 DESC",
           "refId": "A"
         }
       ]
@@ -379,7 +379,7 @@
         "h": 10,
         "w": 12,
         "x": 12,
-        "y": 7
+        "y": 10
       },
       "fieldConfig": {
         "defaults": {
@@ -390,7 +390,7 @@
           "min": 0,
           "unit": "short",
           "decimals": 0,
-          "noValue": "No batches logged yet. Trigger dag_02_ingestion",
+          "noValue": "No batches logged yet. Run dag_07_phase1_refresh",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -430,7 +430,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "WITH p(pfx) AS (VALUES ('01'),('02'),('03'),('04'),('05'),('06'),('07')), l AS (SELECT LEFT(source_name,2) AS pfx, MIN(source_name) AS source_name, SUM(rows_loaded) AS v FROM ops.batch_ingestion_log WHERE status='SUCCESS' GROUP BY 1) SELECT COALESCE(l.source_name, p.pfx || ' (not loaded)') AS \"Source file\", COALESCE(l.v,0)::float AS \"Rows loaded\" FROM p LEFT JOIN l ON l.pfx = p.pfx ORDER BY 2 DESC",
+          "rawSql": "WITH p(pfx) AS (VALUES ('01'),('02'),('03'),('04'),('05'),('06'),('07')), l AS (SELECT LEFT(source_name,2) AS pfx, MIN(source_name) AS source_name, SUM(rows_loaded) AS v FROM (SELECT * FROM ops.batch_ingestion_log WHERE file_name <> 'api_stream') AS bl WHERE status='SUCCESS' GROUP BY 1) SELECT COALESCE(l.source_name, p.pfx || ' (not loaded)') AS \"Source file\", COALESCE(l.v,0)::float AS \"Rows loaded\" FROM p LEFT JOIN l ON l.pfx = p.pfx ORDER BY 2 DESC",
           "refId": "A"
         }
       ]
@@ -438,7 +438,7 @@
     {
       "id": 8,
       "type": "timeseries",
-      "title": "Rows processed per batch over time",
+      "title": "Rows processed per batch over time (log scale)",
       "description": "Rows loaded by each batch run, in time order.",
       "datasource": {
         "type": "postgres",
@@ -448,7 +448,7 @@
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 17
+        "y": 20
       },
       "fieldConfig": {
         "defaults": {
@@ -456,15 +456,18 @@
             "mode": "fixed",
             "fixedColor": "#5794F2"
           },
-          "min": 0,
           "unit": "short",
-          "noValue": "No batches logged yet. Trigger dag_02_ingestion",
           "custom": {
-            "drawStyle": "bars",
-            "fillOpacity": 60,
+            "drawStyle": "points",
+            "fillOpacity": 0,
             "lineWidth": 1,
-            "showPoints": "never",
-            "barAlignment": 0
+            "showPoints": "always",
+            "barAlignment": 0,
+            "scaleDistribution": {
+              "type": "log",
+              "log": 10
+            },
+            "pointSize": 10
           },
           "thresholds": {
             "mode": "absolute",
@@ -498,7 +501,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT start_ts AS time, rows_loaded AS \"Rows loaded\" FROM ops.batch_ingestion_log WHERE status = 'SUCCESS' ORDER BY 1",
+          "rawSql": "SELECT start_ts AS time, rows_loaded AS \"Rows loaded\" FROM (SELECT * FROM ops.batch_ingestion_log WHERE file_name <> 'api_stream') AS bl WHERE status = 'SUCCESS' ORDER BY 1",
           "refId": "A"
         }
       ]
@@ -516,11 +519,11 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 25
+        "y": 28
       },
       "fieldConfig": {
         "defaults": {
-          "noValue": "No batches logged yet. Trigger dag_02_ingestion",
+          "noValue": "No batches logged yet. Run dag_07_phase1_refresh",
           "custom": {
             "align": "auto"
           },
@@ -570,15 +573,15 @@
                     "type": "value",
                     "options": {
                       "SUCCESS": {
-                        "text": "✓ Success",
+                        "text": "\u2713 Success",
                         "color": "#73BF69"
                       },
                       "FAILED": {
-                        "text": "✗ Failed",
+                        "text": "\u2717 Failed",
                         "color": "#E02F44"
                       },
                       "PARTIAL": {
-                        "text": "● Partial",
+                        "text": "\u25cf Partial",
                         "color": "#EAB839"
                       }
                     }
@@ -605,13 +608,205 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT log_id AS \"ID\", source_name AS \"Source\", start_ts AS \"Start\", duration_sec AS \"Duration (s)\", rows_read AS \"Read\", rows_loaded AS \"Loaded\", rows_rejected AS \"Rejected\", status AS \"Status\" FROM ops.batch_ingestion_log ORDER BY log_id DESC LIMIT 25",
+          "rawSql": "SELECT batch_id AS \"Batch\", source_name AS \"Source\", start_ts AS \"Start\", duration_sec AS \"Duration (s)\", rows_read AS \"Read\", rows_loaded AS \"Loaded\", rows_rejected AS \"Rejected\", status AS \"Status\" FROM (SELECT * FROM ops.batch_ingestion_log WHERE file_name <> 'api_stream') AS bl ORDER BY start_ts DESC LIMIT 25",
           "refId": "A"
         }
       ]
+    },
+    {
+      "id": 900,
+      "type": "stat",
+      "title": "Refresh cycle (0 = baseline)",
+      "description": "Number of refreshes published to the mart since the baseline publish. Source: mart.p1_refresh_status",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT GREATEST(COUNT(DISTINCT published_at) - 1, 0)::int AS \"value\" FROM mart.p1_refresh_status",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3274D9"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 24
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 6,
+        "h": 3
+      }
+    },
+    {
+      "id": 901,
+      "type": "stat",
+      "title": "Last refreshed",
+      "description": "Time since the mart was last published. Source: mart.p1_refresh_status",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT (EXTRACT(EPOCH FROM MAX(published_at)) * 1000)::bigint AS \"value\" FROM mart.p1_refresh_status",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeFromNow",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#1F9E89"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 24
+        }
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 3,
+        "w": 6,
+        "h": 3
+      }
+    },
+    {
+      "id": 902,
+      "type": "stat",
+      "title": "Sales fact rows",
+      "description": "Rows in fact_pharmacy_sale at the last publish",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT row_count::bigint AS \"value\" FROM mart.p1_refresh_status WHERE table_name = 'fact_pharmacy_sale' ORDER BY published_at DESC LIMIT 1",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FF9830"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 24
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 3,
+        "w": 6,
+        "h": 3
+      }
+    },
+    {
+      "id": 903,
+      "type": "stat",
+      "title": "Demand fact rows",
+      "description": "Rows in fact_hospital_demand at the last publish",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT row_count::bigint AS \"value\" FROM mart.p1_refresh_status WHERE table_name = 'fact_hospital_demand' ORDER BY published_at DESC LIMIT 1",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#8F3BB8"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 24
+        }
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 3,
+        "w": 6,
+        "h": 3
+      }
     }
   ],
-  "refresh": "30s",
+  "refresh": "10s",
   "schemaVersion": 39,
   "tags": [
     "pharma",
@@ -623,7 +818,7 @@
     "list": []
   },
   "time": {
-    "from": "now-3y",
+    "from": "now-7d",
     "to": "now"
   },
   "timezone": "browser",

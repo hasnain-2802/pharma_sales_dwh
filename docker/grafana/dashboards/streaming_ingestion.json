@@ -36,7 +36,7 @@
           "showLineNumbers": false,
           "showMiniMap": false
         },
-        "content": "<div style=\"display:flex;justify-content:space-between;align-items:center;padding:8px 16px;border-left:4px solid #3274D9;\"><div><div style=\"font-size:16px;font-weight:600;\">Streaming Ingestion Operations</div><div style=\"font-size:12px;color:#8E8E93;\"><b>Decision:</b> Is the stream keeping pace, fast, and clean? &nbsp;|&nbsp; <b>Scope:</b> latest simulation run &nbsp;|&nbsp; <b>Source:</b> simulated sales events, 1-second micro-batches</div></div><div style=\"display:flex;gap:6px;\"><a href=\"/d/bi-channel-margin/channel-revenue-and-margin\" style=\"background:#22262E;color:#B3BAC5;padding:4px 10px;border-radius:4px;font-size:11px;text-decoration:none;border:1px solid #3A3F4B;\">Channel Margin</a><a href=\"/d/bi-hospital-forecast/hospital-forecast-vs-actual\" style=\"background:#22262E;color:#B3BAC5;padding:4px 10px;border-radius:4px;font-size:11px;text-decoration:none;border:1px solid #3A3F4B;\">Hospital Demand</a><a href=\"/d/bi-fast-slow/fast-vs-slow-movers\" style=\"background:#22262E;color:#B3BAC5;padding:4px 10px;border-radius:4px;font-size:11px;text-decoration:none;border:1px solid #3A3F4B;\">Fast / Slow</a><a href=\"/d/batch-ingestion/batch-ingestion-operations\" style=\"background:#22262E;color:#B3BAC5;padding:4px 10px;border-radius:4px;font-size:11px;text-decoration:none;border:1px solid #3A3F4B;\">Batch</a><a href=\"/d/streaming-ingestion/streaming-ingestion-operations\" style=\"background:#22262E;color:#B3BAC5;padding:4px 10px;border-radius:4px;font-size:11px;text-decoration:none;border:1px solid #3A3F4B;\">Streaming</a><a href=\"/d/storage-staging/storage-and-staging-health\" style=\"background:#22262E;color:#B3BAC5;padding:4px 10px;border-radius:4px;font-size:11px;text-decoration:none;border:1px solid #3A3F4B;\">Storage</a><a href=\"/d/query-performance/analytical-query-performance\" style=\"background:#22262E;color:#B3BAC5;padding:4px 10px;border-radius:4px;font-size:11px;text-decoration:none;border:1px solid #3A3F4B;\">Query</a></div></div>",
+        "content": "<div style=\"display:flex;justify-content:space-between;align-items:center;padding:8px 16px;border-left:4px solid #3274D9;\"><div><div style=\"font-size:16px;font-weight:600;\">Streaming Ingestion Operations</div><div style=\"font-size:12px;color:#8E8E93;\"><b>Decision:</b> Is the stream keeping pace, fast, and clean? &nbsp;|&nbsp; <b>Scope:</b> latest simulation run &nbsp;|&nbsp; <b>Source:</b> simulated IoT sensor readings (file 07), paced micro-batches</div></div><div style=\"display:flex;gap:6px;\"><a href=\"/d/bi-channel-margin/channel-revenue-and-margin\" style=\"background:#22262E;color:#B3BAC5;padding:4px 10px;border-radius:4px;font-size:11px;text-decoration:none;border:1px solid #3A3F4B;\">Channel Margin</a><a href=\"/d/bi-hospital-forecast/hospital-forecast-vs-actual\" style=\"background:#22262E;color:#B3BAC5;padding:4px 10px;border-radius:4px;font-size:11px;text-decoration:none;border:1px solid #3A3F4B;\">Hospital Demand</a><a href=\"/d/bi-fast-slow/fast-vs-slow-movers\" style=\"background:#22262E;color:#B3BAC5;padding:4px 10px;border-radius:4px;font-size:11px;text-decoration:none;border:1px solid #3A3F4B;\">Fast / Slow</a><a href=\"/d/batch-ingestion/batch-ingestion-operations\" style=\"background:#22262E;color:#B3BAC5;padding:4px 10px;border-radius:4px;font-size:11px;text-decoration:none;border:1px solid #3A3F4B;\">Batch</a><a href=\"/d/streaming-ingestion/streaming-ingestion-operations\" style=\"background:#22262E;color:#B3BAC5;padding:4px 10px;border-radius:4px;font-size:11px;text-decoration:none;border:1px solid #3A3F4B;\">Streaming</a><a href=\"/d/storage-staging/storage-and-staging-health\" style=\"background:#22262E;color:#B3BAC5;padding:4px 10px;border-radius:4px;font-size:11px;text-decoration:none;border:1px solid #3A3F4B;\">Storage</a><a href=\"/d/query-performance/analytical-query-performance\" style=\"background:#22262E;color:#B3BAC5;padding:4px 10px;border-radius:4px;font-size:11px;text-decoration:none;border:1px solid #3A3F4B;\">Query</a></div></div>",
         "mode": "html"
       },
       "pluginVersion": "10.4.2",
@@ -45,10 +45,10 @@
     },
     {
       "datasource": {
-        "type": "grafana-postgresql-datasource",
+        "type": "postgres",
         "uid": "Staging-Postgres"
       },
-      "description": "Total valid records ingested / stream duration in seconds (one micro-batch per second), latest run.",
+      "description": "Total valid records ingested / stream duration in seconds (first to last micro-batch), latest run.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -56,7 +56,7 @@
           },
           "decimals": 1,
           "mappings": [],
-          "noValue": "No stream run logged yet. Run src.stream.simulate_stream",
+          "noValue": "No stream run logged yet. Start the IoT stream simulator",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -72,9 +72,9 @@
       },
       "gridPos": {
         "h": 4,
-        "w": 5,
+        "w": 4,
         "x": 0,
-        "y": 3
+        "y": 6
       },
       "id": 2,
       "options": {
@@ -96,35 +96,12 @@
       "pluginVersion": "10.4.2",
       "targets": [
         {
-          "datasource": {
-            "type": "postgres",
-            "uid": "Staging-Postgres"
-          },
-          "editorMode": "code",
+          "rawSql": "WITH b AS (SELECT batch_id, start_ts, rows_read, rows_loaded, rows_rejected, duration_sec, status, CASE WHEN start_ts - LAG(start_ts) OVER (ORDER BY start_ts) > INTERVAL '30 seconds' THEN 1 ELSE 0 END AS brk FROM ops.batch_ingestion_log WHERE file_name = 'api_stream'), r AS (SELECT *, SUM(brk) OVER (ORDER BY start_ts) AS run_no FROM b), latest AS (SELECT * FROM r WHERE run_no = (SELECT MAX(run_no) FROM r)) SELECT COALESCE(round((SUM(rows_loaded)::numeric / GREATEST(EXTRACT(EPOCH FROM (MAX(start_ts) - MIN(start_ts))), 1))::numeric, 1), 0)::float AS \"Ingest rate (events/s)\" FROM latest",
           "format": "table",
-          "rawQuery": true,
-          "rawSql": "SELECT ROUND(SUM(events_in)::numeric / NULLIF(COUNT(*), 0), 1)::float AS \"Throughput (events/s)\"\r\nFROM ops.stream_ingestion_log\r\nWHERE run_id = (SELECT run_id FROM ops.stream_ingestion_log ORDER BY batch_ts DESC LIMIT 1)",
-          "refId": "A",
-          "sql": {
-            "columns": [
-              {
-                "parameters": [],
-                "type": "function"
-              }
-            ],
-            "groupBy": [
-              {
-                "property": {
-                  "type": "string"
-                },
-                "type": "groupBy"
-              }
-            ],
-            "limit": 50
-          }
+          "refId": "A"
         }
       ],
-      "title": "Throughput (events/s)",
+      "title": "Ingest rate (events/s)",
       "type": "stat"
     },
     {
@@ -132,7 +109,7 @@
         "type": "postgres",
         "uid": "Staging-Postgres"
       },
-      "description": "Mean of (DB insert time - event creation time), latest run.",
+      "description": "End-to-end latency = DB insert time minus event timestamp. Green < 10 s, amber >= 10 s, red >= 60 s (the simulator flags arrivals > 60 s as late).",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -140,7 +117,7 @@
           },
           "decimals": 3,
           "mappings": [],
-          "noValue": "No stream run logged yet. Run src.stream.simulate_stream",
+          "noValue": "No stream run logged yet. Start the IoT stream simulator",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -150,11 +127,11 @@
               },
               {
                 "color": "#EAB839",
-                "value": 1
+                "value": 10
               },
               {
                 "color": "#E02F44",
-                "value": 5
+                "value": 60
               }
             ]
           },
@@ -164,9 +141,9 @@
       },
       "gridPos": {
         "h": 4,
-        "w": 5,
-        "x": 5,
-        "y": 3
+        "w": 4,
+        "x": 4,
+        "y": 6
       },
       "id": 3,
       "options": {
@@ -188,14 +165,8 @@
       "pluginVersion": "10.4.2",
       "targets": [
         {
-          "datasource": {
-            "type": "postgres",
-            "uid": "Staging-Postgres"
-          },
-          "editorMode": "code",
+          "rawSql": "WITH b AS (SELECT batch_id, start_ts, rows_read, rows_loaded, rows_rejected, duration_sec, status, CASE WHEN start_ts - LAG(start_ts) OVER (ORDER BY start_ts) > INTERVAL '30 seconds' THEN 1 ELSE 0 END AS brk FROM ops.batch_ingestion_log WHERE file_name = 'api_stream'), r AS (SELECT *, SUM(brk) OVER (ORDER BY start_ts) AS run_no FROM b), latest AS (SELECT * FROM r WHERE run_no = (SELECT MAX(run_no) FROM r)) SELECT round(AVG(EXTRACT(EPOCH FROM (s._ingested_at - s.eventtimestamputc::timestamp))::float)::numeric, 2)::float AS \"Mean latency (s)\" FROM stg.iot_streaming_data s JOIN latest l ON l.batch_id = s._batch_id WHERE s._source_file = 'api_stream' AND s.eventtimestamputc ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$'",
           "format": "table",
-          "rawQuery": true,
-          "rawSql": "SELECT ROUND(AVG(avg_latency_s), 3)::float AS \"Mean latency (s)\" FROM ops.stream_ingestion_log WHERE run_id = (SELECT run_id FROM ops.stream_ingestion_log ORDER BY batch_ts DESC LIMIT 1)",
           "refId": "A"
         }
       ],
@@ -207,7 +178,7 @@
         "type": "postgres",
         "uid": "Staging-Postgres"
       },
-      "description": "Worst per-batch 95th percentile latency, latest run.",
+      "description": "End-to-end latency = DB insert time minus event timestamp. Green < 10 s, amber >= 10 s, red >= 60 s (the simulator flags arrivals > 60 s as late).",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -215,7 +186,7 @@
           },
           "decimals": 3,
           "mappings": [],
-          "noValue": "No stream run logged yet. Run src.stream.simulate_stream",
+          "noValue": "No stream run logged yet. Start the IoT stream simulator",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -225,11 +196,11 @@
               },
               {
                 "color": "#EAB839",
-                "value": 1
+                "value": 10
               },
               {
                 "color": "#E02F44",
-                "value": 5
+                "value": 60
               }
             ]
           },
@@ -239,9 +210,9 @@
       },
       "gridPos": {
         "h": 4,
-        "w": 5,
-        "x": 10,
-        "y": 3
+        "w": 4,
+        "x": 8,
+        "y": 6
       },
       "id": 4,
       "options": {
@@ -263,14 +234,8 @@
       "pluginVersion": "10.4.2",
       "targets": [
         {
-          "datasource": {
-            "type": "postgres",
-            "uid": "Staging-Postgres"
-          },
-          "editorMode": "code",
+          "rawSql": "WITH b AS (SELECT batch_id, start_ts, rows_read, rows_loaded, rows_rejected, duration_sec, status, CASE WHEN start_ts - LAG(start_ts) OVER (ORDER BY start_ts) > INTERVAL '30 seconds' THEN 1 ELSE 0 END AS brk FROM ops.batch_ingestion_log WHERE file_name = 'api_stream'), r AS (SELECT *, SUM(brk) OVER (ORDER BY start_ts) AS run_no FROM b), latest AS (SELECT * FROM r WHERE run_no = (SELECT MAX(run_no) FROM r)) SELECT round((percentile_cont(0.95) WITHIN GROUP (ORDER BY EXTRACT(EPOCH FROM (s._ingested_at - s.eventtimestamputc::timestamp))::float))::numeric, 2)::float AS \"P95 latency (s)\" FROM stg.iot_streaming_data s JOIN latest l ON l.batch_id = s._batch_id WHERE s._source_file = 'api_stream' AND s.eventtimestamputc ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$'",
           "format": "table",
-          "rawQuery": true,
-          "rawSql": "SELECT ROUND(MAX(p95_latency_s), 3)::float AS \"P95 latency (s)\" FROM ops.stream_ingestion_log WHERE run_id = (SELECT run_id FROM ops.stream_ingestion_log ORDER BY batch_ts DESC LIMIT 1)",
           "refId": "A"
         }
       ],
@@ -290,7 +255,7 @@
           },
           "decimals": 0,
           "mappings": [],
-          "noValue": "No stream run logged yet. Run src.stream.simulate_stream",
+          "noValue": "No stream run logged yet. Start the IoT stream simulator",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -310,9 +275,9 @@
       },
       "gridPos": {
         "h": 4,
-        "w": 5,
-        "x": 15,
-        "y": 3
+        "w": 4,
+        "x": 16,
+        "y": 6
       },
       "id": 5,
       "options": {
@@ -334,14 +299,8 @@
       "pluginVersion": "10.4.2",
       "targets": [
         {
-          "datasource": {
-            "type": "postgres",
-            "uid": "Staging-Postgres"
-          },
-          "editorMode": "code",
+          "rawSql": "WITH b AS (SELECT batch_id, start_ts, rows_read, rows_loaded, rows_rejected, duration_sec, status, CASE WHEN start_ts - LAG(start_ts) OVER (ORDER BY start_ts) > INTERVAL '30 seconds' THEN 1 ELSE 0 END AS brk FROM ops.batch_ingestion_log WHERE file_name = 'api_stream'), r AS (SELECT *, SUM(brk) OVER (ORDER BY start_ts) AS run_no FROM b), latest AS (SELECT * FROM r WHERE run_no = (SELECT MAX(run_no) FROM r)) SELECT COALESCE(SUM(rows_rejected), 0)::int AS \"Dropped records\" FROM latest",
           "format": "table",
-          "rawQuery": true,
-          "rawSql": "SELECT COALESCE(SUM(events_dropped), 0)::int AS \"Dropped records\" FROM ops.stream_ingestion_log WHERE run_id = (SELECT run_id FROM ops.stream_ingestion_log ORDER BY batch_ts DESC LIMIT 1)",
           "refId": "A"
         }
       ],
@@ -363,7 +322,7 @@
           "mappings": [],
           "max": 100,
           "min": 0,
-          "noValue": "No stream run logged yet. Run src.stream.simulate_stream",
+          "noValue": "No stream run logged yet. Start the IoT stream simulator",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -389,7 +348,7 @@
         "h": 4,
         "w": 4,
         "x": 20,
-        "y": 3
+        "y": 6
       },
       "id": 6,
       "options": {
@@ -411,14 +370,8 @@
       "pluginVersion": "10.4.2",
       "targets": [
         {
-          "datasource": {
-            "type": "postgres",
-            "uid": "Staging-Postgres"
-          },
-          "editorMode": "code",
+          "rawSql": "WITH b AS (SELECT batch_id, start_ts, rows_read, rows_loaded, rows_rejected, duration_sec, status, CASE WHEN start_ts - LAG(start_ts) OVER (ORDER BY start_ts) > INTERVAL '30 seconds' THEN 1 ELSE 0 END AS brk FROM ops.batch_ingestion_log WHERE file_name = 'api_stream'), r AS (SELECT *, SUM(brk) OVER (ORDER BY start_ts) AS run_no FROM b), latest AS (SELECT * FROM r WHERE run_no = (SELECT MAX(run_no) FROM r)) SELECT round((100.0 * SUM(rows_rejected) / NULLIF(SUM(rows_read), 0))::numeric, 2)::float AS \"Dropped %\" FROM latest",
           "format": "table",
-          "rawQuery": true,
-          "rawSql": "SELECT ROUND(100.0 * SUM(events_dropped) / NULLIF(SUM(events_in + events_dropped), 0), 2)::float AS \"Dropped %\" FROM ops.stream_ingestion_log WHERE run_id = (SELECT run_id FROM ops.stream_ingestion_log ORDER BY batch_ts DESC LIMIT 1)",
           "refId": "A"
         }
       ],
@@ -430,7 +383,7 @@
         "type": "postgres",
         "uid": "Staging-Postgres"
       },
-      "description": "Valid events committed per 1-second micro-batch across the latest run.",
+      "description": "Events per second per micro-batch = rows committed / seconds since the previous batch. Dropped events/s (malformed rows rejected) on the right axis.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -440,7 +393,7 @@
             "axisBorderShow": false,
             "axisCenteredZero": false,
             "axisColorMode": "text",
-            "axisLabel": "",
+            "axisLabel": "events/s",
             "axisPlacement": "auto",
             "axisSoftMin": 0,
             "barAlignment": 0,
@@ -471,7 +424,7 @@
           },
           "mappings": [],
           "min": 0,
-          "noValue": "No stream run logged yet. Run src.stream.simulate_stream",
+          "noValue": "No stream run logged yet. Start the IoT stream simulator",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -481,15 +434,39 @@
               }
             ]
           },
-          "unit": "none"
+          "unit": "short"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Dropped (events/s)"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "dropped/s"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E02F44"
+                }
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 9,
         "w": 12,
         "x": 0,
-        "y": 7
+        "y": 10
       },
       "id": 7,
       "options": {
@@ -506,18 +483,12 @@
       },
       "targets": [
         {
-          "datasource": {
-            "type": "postgres",
-            "uid": "Staging-Postgres"
-          },
-          "editorMode": "code",
-          "format": "time_series",
-          "rawQuery": true,
-          "rawSql": "SELECT batch_ts AS time, events_in AS \"Events/s\" FROM ops.stream_ingestion_log WHERE run_id = (SELECT run_id FROM ops.stream_ingestion_log ORDER BY batch_ts DESC LIMIT 1) ORDER BY 1",
+          "rawSql": "WITH b AS (SELECT batch_id, start_ts, rows_read, rows_loaded, rows_rejected, duration_sec, status, CASE WHEN start_ts - LAG(start_ts) OVER (ORDER BY start_ts) > INTERVAL '30 seconds' THEN 1 ELSE 0 END AS brk FROM ops.batch_ingestion_log WHERE file_name = 'api_stream'), r AS (SELECT *, SUM(brk) OVER (ORDER BY start_ts) AS run_no FROM b), latest AS (SELECT * FROM r WHERE run_no = (SELECT MAX(run_no) FROM r)) SELECT time, round((rows_loaded / gap)::numeric, 1)::float AS \"Throughput (events/s)\", round((rows_rejected / gap)::numeric, 2)::float AS \"Dropped (events/s)\" FROM (SELECT start_ts AS time, rows_loaded, rows_rejected, EXTRACT(EPOCH FROM (start_ts - LAG(start_ts) OVER (ORDER BY start_ts))) AS gap FROM latest) x WHERE gap IS NOT NULL AND gap > 0 ORDER BY 1",
+          "format": "table",
           "refId": "A"
         }
       ],
-      "title": "Stream throughput over the simulation run (events/s)",
+      "title": "Stream throughput (events/s) over the latest run",
       "type": "timeseries"
     },
     {
@@ -525,7 +496,7 @@
         "type": "postgres",
         "uid": "Staging-Postgres"
       },
-      "description": "DB insert time minus event creation time, per micro-batch.",
+      "description": "DB insert time minus event creation time, mean and P95 per micro-batch.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -566,7 +537,7 @@
           },
           "mappings": [],
           "min": 0,
-          "noValue": "No stream run logged yet. Run src.stream.simulate_stream",
+          "noValue": "No stream run logged yet. Start the IoT stream simulator",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -584,7 +555,7 @@
         "h": 9,
         "w": 12,
         "x": 12,
-        "y": 7
+        "y": 10
       },
       "id": 8,
       "options": {
@@ -601,18 +572,12 @@
       },
       "targets": [
         {
-          "datasource": {
-            "type": "postgres",
-            "uid": "Staging-Postgres"
-          },
-          "editorMode": "code",
-          "format": "time_series",
-          "rawQuery": true,
-          "rawSql": "SELECT batch_ts AS time, avg_latency_s::float AS \"Mean latency (s)\", p95_latency_s::float AS \"P95 latency (s)\" FROM ops.stream_ingestion_log WHERE run_id = (SELECT run_id FROM ops.stream_ingestion_log ORDER BY batch_ts DESC LIMIT 1) ORDER BY 1",
+          "rawSql": "WITH b AS (SELECT batch_id, start_ts, rows_read, rows_loaded, rows_rejected, duration_sec, status, CASE WHEN start_ts - LAG(start_ts) OVER (ORDER BY start_ts) > INTERVAL '30 seconds' THEN 1 ELSE 0 END AS brk FROM ops.batch_ingestion_log WHERE file_name = 'api_stream'), r AS (SELECT *, SUM(brk) OVER (ORDER BY start_ts) AS run_no FROM b), latest AS (SELECT * FROM r WHERE run_no = (SELECT MAX(run_no) FROM r)) SELECT MAX(s._ingested_at) AS time, round(AVG(EXTRACT(EPOCH FROM (s._ingested_at - s.eventtimestamputc::timestamp))::float)::numeric, 2)::float AS \"Mean latency (s)\", round((percentile_cont(0.95) WITHIN GROUP (ORDER BY EXTRACT(EPOCH FROM (s._ingested_at - s.eventtimestamputc::timestamp))::float))::numeric, 2)::float AS \"P95 latency (s)\" FROM stg.iot_streaming_data s JOIN latest l ON l.batch_id = s._batch_id WHERE s._source_file = 'api_stream' AND s.eventtimestamputc ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$' GROUP BY s._batch_id ORDER BY 1",
+          "format": "table",
           "refId": "A"
         }
       ],
-      "title": "End-to-end latency over the run (s)",
+      "title": "End-to-end latency over the latest run (s)",
       "type": "timeseries"
     },
     {
@@ -631,7 +596,7 @@
             "inspect": false
           },
           "mappings": [],
-          "noValue": "No stream run logged yet. Run src.stream.simulate_stream",
+          "noValue": "No stream run logged yet. Start the IoT stream simulator",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -642,30 +607,13 @@
             ]
           }
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Latency (s)"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "s"
-              },
-              {
-                "id": "decimals",
-                "value": 3
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "gridPos": {
-        "h": 9,
+        "h": 12,
         "w": 24,
         "x": 0,
-        "y": 16
+        "y": 19
       },
       "id": 9,
       "options": {
@@ -683,19 +631,274 @@
       "pluginVersion": "10.4.2",
       "targets": [
         {
-          "datasource": {
-            "type": "postgres",
-            "uid": "Staging-Postgres"
-          },
-          "editorMode": "code",
+          "rawSql": "SELECT batch_id AS \"Batch\", start_ts AS \"Time\", rows_read AS \"Received\", rows_loaded AS \"Loaded\", rows_rejected AS \"Rejected\", status AS \"Status\", duration_sec AS \"Processing (s)\" FROM ops.batch_ingestion_log WHERE file_name = 'api_stream' ORDER BY start_ts DESC LIMIT 10",
           "format": "table",
-          "rawQuery": true,
-          "rawSql": "SELECT run_id AS \"Run\", batch_no AS \"Batch\", batch_ts AS \"Time\", events_in AS \"Events\", events_dropped AS \"Dropped\", ROUND(avg_latency_s, 3)::float AS \"Latency (s)\" FROM ops.stream_ingestion_log ORDER BY batch_ts DESC LIMIT 10",
           "refId": "A"
         }
       ],
       "title": "Last 10 micro-batches",
       "type": "table"
+    },
+    {
+      "id": 900,
+      "type": "stat",
+      "title": "Refresh cycle (0 = baseline)",
+      "description": "Number of refreshes published to the mart since the baseline publish. Source: mart.p1_refresh_status",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT GREATEST(COUNT(DISTINCT published_at) - 1, 0)::int AS \"value\" FROM mart.p1_refresh_status",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3274D9"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 24
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 6,
+        "h": 3
+      }
+    },
+    {
+      "id": 901,
+      "type": "stat",
+      "title": "Last refreshed",
+      "description": "Time since the mart was last published. Source: mart.p1_refresh_status",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT (EXTRACT(EPOCH FROM MAX(published_at)) * 1000)::bigint AS \"value\" FROM mart.p1_refresh_status",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeFromNow",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#1F9E89"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 24
+        }
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 3,
+        "w": 6,
+        "h": 3
+      }
+    },
+    {
+      "id": 902,
+      "type": "stat",
+      "title": "Sales fact rows",
+      "description": "Rows in fact_pharmacy_sale at the last publish",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT row_count::bigint AS \"value\" FROM mart.p1_refresh_status WHERE table_name = 'fact_pharmacy_sale' ORDER BY published_at DESC LIMIT 1",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FF9830"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 24
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 3,
+        "w": 6,
+        "h": 3
+      }
+    },
+    {
+      "id": 903,
+      "type": "stat",
+      "title": "Demand fact rows",
+      "description": "Rows in fact_hospital_demand at the last publish",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT row_count::bigint AS \"value\" FROM mart.p1_refresh_status WHERE table_name = 'fact_hospital_demand' ORDER BY published_at DESC LIMIT 1",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#8F3BB8"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 24
+        }
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 3,
+        "w": 6,
+        "h": 3
+      }
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "description": "Worst single event in the latest run: DB insert time minus event timestamp. The P95 card hides the ~3% of events the simulator flags as late (> 60 s); this card shows them. Green < 10 s, amber >= 10 s, red >= 60 s.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 3,
+          "mappings": [],
+          "noValue": "No stream run logged yet. Start the IoT stream simulator",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null
+              },
+              {
+                "color": "#EAB839",
+                "value": 10
+              },
+              {
+                "color": "#E02F44",
+                "value": 60
+              }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 6
+      },
+      "id": 10,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "10.4.2",
+      "targets": [
+        {
+          "rawSql": "WITH b AS (SELECT batch_id, start_ts, rows_read, rows_loaded, rows_rejected, duration_sec, status, CASE WHEN start_ts - LAG(start_ts) OVER (ORDER BY start_ts) > INTERVAL '30 seconds' THEN 1 ELSE 0 END AS brk FROM ops.batch_ingestion_log WHERE file_name = 'api_stream'), r AS (SELECT *, SUM(brk) OVER (ORDER BY start_ts) AS run_no FROM b), latest AS (SELECT * FROM r WHERE run_no = (SELECT MAX(run_no) FROM r)) SELECT round(MAX(EXTRACT(EPOCH FROM (s._ingested_at - s.eventtimestamputc::timestamp))::float)::numeric, 2)::float AS \"Max latency (s)\" FROM stg.iot_streaming_data s JOIN latest l ON l.batch_id = s._batch_id WHERE s._source_file = 'api_stream' AND s.eventtimestamputc ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$'",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "title": "Max latency (s)",
+      "type": "stat"
     }
   ],
   "refresh": "10s",
@@ -709,7 +912,7 @@
     "list": []
   },
   "time": {
-    "from": "now-5m",
+    "from": "now-15m",
     "to": "now"
   },
   "timepicker": {},
