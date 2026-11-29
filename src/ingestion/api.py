@@ -10,6 +10,7 @@ FastAPI service providing:
   GET  /health            – health check
 """
 
+import json
 import os
 import time
 from datetime import datetime
