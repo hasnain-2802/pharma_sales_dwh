@@ -1,103 +1,163 @@
 {
-  "annotations": {
-    "list": [
-      {
-        "builtIn": 1,
-        "datasource": {
-          "type": "grafana",
-          "uid": "-- Grafana --"
-        },
-        "enable": true,
-        "hide": true,
-        "iconColor": "rgba(0, 211, 255, 1)",
-        "name": "Annotations & Alerts",
-        "type": "dashboard"
-      }
-    ]
-  },
+  "id": null,
+  "uid": "storage-staging",
+  "title": "Storage & Staging Health",
   "description": "Pharmaceutical Cold Supply Chain — Relational Staging Storage, Schema Footprint, and Integrity Metrics",
+  "tags": [
+    "pharma",
+    "staging",
+    "storage",
+    "database",
+    "operations"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 10,
+  "refresh": "10s",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
-  "links": [],
-  "liveNow": false,
+  "style": "dark",
+  "links": [
+    {
+      "asDropdown": true,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [
+        "bi"
+      ],
+      "targetBlank": false,
+      "title": "Commercial BI",
+      "tooltip": "",
+      "type": "dashboards",
+      "url": ""
+    },
+    {
+      "asDropdown": true,
+      "icon": "bolt",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [
+        "operations"
+      ],
+      "targetBlank": false,
+      "title": "Pipeline & Ops",
+      "tooltip": "",
+      "type": "dashboards",
+      "url": ""
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "stream",
+        "label": "Source stream",
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "Staging-Postgres"
+        },
+        "query": "SELECT DISTINCT source_name FROM ops.batch_ingestion_log ORDER BY 1",
+        "multi": false,
+        "includeAll": true,
+        "allValue": "ALL",
+        "current": {
+          "text": "All",
+          "value": "ALL"
+        },
+        "refresh": 1,
+        "sort": 1
+      },
+      {
+        "name": "tbl",
+        "label": "Staging table",
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "Staging-Postgres"
+        },
+        "query": "SELECT tablename FROM pg_tables WHERE schemaname = 'stg' ORDER BY 1",
+        "multi": false,
+        "includeAll": true,
+        "allValue": "ALL",
+        "current": {
+          "text": "All",
+          "value": "ALL"
+        },
+        "refresh": 1,
+        "sort": 1
+      },
+      {
+        "name": "storage_measure",
+        "label": "Table metric",
+        "type": "custom",
+        "hide": 0,
+        "multi": false,
+        "includeAll": false,
+        "skipUrlSync": false,
+        "query": "Rows : rows,Disk size (MB) : mb",
+        "current": {
+          "selected": true,
+          "text": "Rows",
+          "value": "rows"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "Rows",
+            "value": "rows"
+          },
+          {
+            "selected": false,
+            "text": "Disk size (MB)",
+            "value": "mb"
+          }
+        ]
+      }
+    ]
+  },
   "panels": [
     {
-      "gridPos": {
-        "h": 3,
-        "w": 24,
-        "x": 0,
-        "y": 0
-      },
-      "id": 1,
-      "options": {
-        "code": {
-          "language": "plaintext",
-          "showLineNumbers": false,
-          "showMiniMap": false
-        },
-        "content": "\n<div style=\"display: flex; justify-content: space-between; align-items: center; background: linear-gradient(90deg, #181B1F 0%, #1e2228 100%); padding: 10px 18px; border-radius: 6px; border-left: 4px solid #3274D9; margin-bottom: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.3);\">\n  <div>\n    <div style=\"font-size: 16px; font-weight: 600; color: #FFFFFF; letter-spacing: 0.3px;\">PostgreSQL Staging Health & Storage Footprint</div>\n    <div style=\"font-size: 12px; color: #8E8E93; margin-top: 2px;\"><b>Primary Decision:</b> Track physical disk allocation, table row counts, and date coverage integrity &nbsp;|&nbsp; <b>Audience:</b> Database Administrators & SRE &nbsp;|&nbsp; <b>Coverage:</b> 2023–2026 &nbsp;|&nbsp; <b>Auto-Refresh:</b> 10s</div>\n  </div>\n  <div style=\"display: flex; gap: 8px;\">\n    <a href=\"/d/bi-channel-margin/channel-revenue-and-margin\" style=\"background: #22262E; color: #61AFFE; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3274D9;\">📊 Channel Margin</a>\n    <a href=\"/d/bi-hospital-forecast/hospital-forecast-vs-actual\" style=\"background: #22262E; color: #49DA9A; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #299C46;\">🏥 Hospital Demand</a>\n    <a href=\"/d/bi-fast-slow/fast-vs-slow-movers\" style=\"background: #22262E; color: #FADE2A; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #EAB839;\">⚡ Fast / Slow</a>\n    <a href=\"/d/batch-ingestion/batch-ingestion-operations\" style=\"background: #22262E; color: #B3BAC5; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3A3F4B;\">📦 Batch DE</a>\n    <a href=\"/d/streaming-ingestion/streaming-ingestion-operations\" style=\"background: #22262E; color: #B3BAC5; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3A3F4B;\">📡 Streaming DE</a>\n    <a href=\"/d/storage-staging/storage-and-staging-health\" style=\"background: #22262E; color: #B3BAC5; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3A3F4B;\">🗄️ Storage DE</a>\n    <a href=\"/d/query-performance/analytical-query-performance\" style=\"background: #22262E; color: #B3BAC5; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3A3F4B;\">⚡ Query DE</a>\n  </div>\n</div>\n",
-        "mode": "html"
-      },
-      "pluginVersion": "10.4.2",
-      "title": "Operational Overview & Staging Parameters",
-      "transparent": true,
-      "type": "text"
-    },
-    {
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 6
-      },
-      "id": 100,
-      "title": "Executive Staging Metrics & Footprint",
-      "type": "row"
-    },
-    {
+      "id": 900,
+      "type": "stat",
+      "title": "REFRESHES SINCE BASELINE",
+      "description": "How many times the data mart has been refreshed with new data since the first (baseline) load. 0 = baseline only; 2 = both demo refreshes are done.",
       "datasource": {
         "type": "postgres",
         "uid": "Staging-Postgres"
       },
-      "description": "Total cumulative record volume across all enterprise staging tables",
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT GREATEST(COUNT(DISTINCT published_at) - 1, 0)::int AS \"value\" FROM mart.p1_refresh_status",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
+          "unit": "short",
+          "displayName": "REFRESHES SINCE BASELINE",
           "color": {
-            "fixedColor": "#5794F2",
-            "mode": "fixed"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
+            "mode": "fixed",
+            "fixedColor": "#CBD5E1"
+          }
         },
         "overrides": []
       },
-      "gridPos": {
-        "h": 4,
-        "w": 5,
-        "x": 0,
-        "y": 7
-      },
-      "id": 2,
       "options": {
-        "colorMode": "background",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "orientation": "auto",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "textMode": "value",
+        "wideLayout": false,
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -105,15 +165,182 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
         "text": {
-          "titleSize": 12,
-          "valueSize": 28
-        },
-        "textMode": "auto",
-        "wideLayout": true
+          "titleSize": 15,
+          "valueSize": 26
+        }
+      }
+    },
+    {
+      "id": 901,
+      "type": "stat",
+      "title": "LAST REFRESHED",
+      "description": "How long ago the data mart was last updated with new data.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
       },
-      "pluginVersion": "10.4.2",
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 6,
+        "y": 0
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT (EXTRACT(EPOCH FROM MAX(published_at)) * 1000)::bigint AS \"value\" FROM mart.p1_refresh_status",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeFromNow",
+          "displayName": "LAST REFRESHED",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#CBD5E1"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "textMode": "value",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "titleSize": 15,
+          "valueSize": 26
+        }
+      }
+    },
+    {
+      "id": 902,
+      "type": "stat",
+      "title": "SALES RECORDS LOADED",
+      "description": "Number of sales transactions now in the data mart. The figure in brackets is how many the latest refresh added.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "rawSql": "WITH r AS (SELECT row_count, ROW_NUMBER() OVER (ORDER BY published_at DESC) AS rn FROM mart.p1_refresh_status WHERE table_name = 'fact_pharmacy_sale') SELECT to_char(MAX(row_count) FILTER (WHERE rn = 1), 'FM999,999,999') || '  (+' || to_char(COALESCE(MAX(row_count) FILTER (WHERE rn = 1) - MAX(row_count) FILTER (WHERE rn = 2), 0), 'FM999,999,999') || ')' AS \"value\" FROM r",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "displayName": "SALES RECORDS LOADED",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#CBD5E1"
+          }
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "textMode": "value",
+        "wideLayout": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "text": {
+          "titleSize": 15,
+          "valueSize": 24
+        }
+      }
+    },
+    {
+      "id": 903,
+      "type": "stat",
+      "title": "HOSPITAL DEMAND RECORDS LOADED",
+      "description": "Number of hospital demand records now in the data mart. The figure in brackets is how many the latest refresh added.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "targets": [
+        {
+          "rawSql": "WITH r AS (SELECT row_count, ROW_NUMBER() OVER (ORDER BY published_at DESC) AS rn FROM mart.p1_refresh_status WHERE table_name = 'fact_hospital_demand') SELECT to_char(MAX(row_count) FILTER (WHERE rn = 1), 'FM999,999,999') || '  (+' || to_char(COALESCE(MAX(row_count) FILTER (WHERE rn = 1) - MAX(row_count) FILTER (WHERE rn = 2), 0), 'FM999,999,999') || ')' AS \"value\" FROM r",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "displayName": "HOSPITAL DEMAND RECORDS LOADED",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#CBD5E1"
+          }
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "textMode": "value",
+        "wideLayout": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "text": {
+          "titleSize": 15,
+          "valueSize": 24
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "TOTAL STAGED RECORDS",
+      "description": "The combined number of rows across all 7 staging tables, counted live. It goes up every time new data is loaded. Data: the stg tables.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 5,
+        "x": 0,
+        "y": 3
+      },
       "targets": [
         {
           "format": "table",
@@ -121,51 +348,33 @@
           "refId": "A"
         }
       ],
-      "title": "Total Staged Records",
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "description": "Total physical disk footprint occupied by stg schema tables and indexes",
       "fieldConfig": {
         "defaults": {
+          "unit": "short",
+          "displayName": "Total rows held in the staging database",
           "color": {
-            "fixedColor": "#73BF69",
-            "mode": "fixed"
+            "mode": "fixed",
+            "fixedColor": "#7DD3FC"
           },
-          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "#7DD3FC",
                 "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
               }
             ]
-          },
-          "unit": "decmbytes"
+          }
         },
         "overrides": []
       },
-      "gridPos": {
-        "h": 4,
-        "w": 5,
-        "x": 5,
-        "y": 7
-      },
-      "id": 3,
       "options": {
-        "colorMode": "background",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "orientation": "auto",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "wideLayout": false,
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -173,15 +382,27 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
         "text": {
           "titleSize": 12,
-          "valueSize": 28
-        },
-        "textMode": "auto",
-        "wideLayout": true
+          "valueSize": 44
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "TOTAL STORAGE FOOTPRINT",
+      "description": "How much storage the staging tables take up on disk, including their indexes. Data: Postgres table sizes in the stg schema.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
       },
-      "pluginVersion": "10.4.2",
+      "gridPos": {
+        "h": 5,
+        "w": 5,
+        "x": 5,
+        "y": 3
+      },
       "targets": [
         {
           "format": "table",
@@ -189,51 +410,33 @@
           "refId": "A"
         }
       ],
-      "title": "Total Storage Footprint",
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "description": "Number of the 7 source tables present in the stg schema (rejected_records and any other helper tables are not counted).",
       "fieldConfig": {
         "defaults": {
+          "unit": "decmbytes",
+          "displayName": "Disk space used by the staging tables",
           "color": {
-            "fixedColor": "#3274D9",
-            "mode": "fixed"
+            "mode": "fixed",
+            "fixedColor": "#2DD4BF"
           },
-          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "#2DD4BF",
                 "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
               }
             ]
-          },
-          "unit": "short"
+          }
         },
         "overrides": []
       },
-      "gridPos": {
-        "h": 4,
-        "w": 4,
-        "x": 10,
-        "y": 7
-      },
-      "id": 4,
       "options": {
-        "colorMode": "background",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "orientation": "auto",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "wideLayout": false,
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -241,15 +444,27 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
         "text": {
           "titleSize": 12,
-          "valueSize": 28
-        },
-        "textMode": "auto",
-        "wideLayout": true
+          "valueSize": 44
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "STAGING SOURCE TABLES",
+      "description": "How many of the 7 source files have a matching table in staging. Anything below 7 means a table is missing. Data: Postgres, stg schema.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
       },
-      "pluginVersion": "10.4.2",
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 10,
+        "y": 3
+      },
       "targets": [
         {
           "format": "table",
@@ -257,213 +472,191 @@
           "refId": "A"
         }
       ],
-      "title": "Staging Source Tables",
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "description": "Temporal date boundaries represented within historical pharmacy sales records",
       "fieldConfig": {
         "defaults": {
+          "unit": "short",
+          "displayName": "Source files that have a staging table (of 7)",
           "color": {
-            "fixedColor": "#20B2AA",
-            "mode": "fixed"
+            "mode": "fixed",
+            "fixedColor": "#C4B5FD"
           },
-          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "#C4B5FD",
                 "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
               }
             ]
-          },
-          "unit": "d"
+          }
         },
         "overrides": []
       },
-      "gridPos": {
-        "h": 4,
-        "w": 5,
-        "x": 14,
-        "y": 7
-      },
-      "id": 5,
       "options": {
-        "colorMode": "background",
+        "colorMode": "value",
         "graphMode": "none",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "/^Coverage \\(Days\\)$/",
-          "values": false
-        },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 26
-        },
+        "justifyMode": "center",
+        "orientation": "vertical",
         "textMode": "value_and_name",
-        "wideLayout": true
-      },
-      "pluginVersion": "10.4.2",
-      "targets": [
-        {
-          "format": "table",
-          "rawSql": "SELECT (max(salesdate::date) - min(salesdate::date)) AS \"Coverage (Days)\", concat(min(salesdate::date), ' to ', max(salesdate::date)) AS \"Span\" FROM stg.pharmacy_sales_data",
-          "refId": "A"
-        }
-      ],
-      "title": "Date Coverage Span",
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "description": "Timestamp of most recent batch committed into the staging repository",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "fixedColor": "#EAB839",
-            "mode": "fixed"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "s"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 5,
-        "x": 19,
-        "y": 7
-      },
-      "id": 6,
-      "options": {
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "/^Lag \\(Seconds\\)$/",
-          "values": false
-        },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 26
-        },
-        "textMode": "value_and_name",
-        "wideLayout": true
-      },
-      "pluginVersion": "10.4.2",
-      "targets": [
-        {
-          "format": "table",
-          "rawSql": "SELECT round(extract(epoch from (now() - max(end_ts)))) AS \"Lag (Seconds)\", to_char(max(end_ts), 'YYYY-MM-DD HH24:MI:SS') AS \"Last Run\" FROM ops.batch_ingestion_log",
-          "refId": "A"
-        }
-      ],
-      "title": "Data Freshness",
-      "type": "stat"
-    },
-    {
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 11
-      },
-      "id": 101,
-      "title": "Source Volume & Physical Footprint Distribution",
-      "type": "row"
-    },
-    {
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "description": "Rows currently in each stg table (live COUNT(*), includes streamed IoT events). Same source as the matrix and the Total Staged Records card. Starts at zero.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "mappings": [],
-          "min": 0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 11,
-        "w": 12,
-        "x": 0,
-        "y": 12
-      },
-      "id": 10,
-      "options": {
-        "displayMode": "gradient",
-        "maxVizHeight": 300,
-        "minVizHeight": 10,
-        "minVizWidth": 0,
-        "namePlacement": "auto",
-        "orientation": "horizontal",
+        "wideLayout": false,
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
           ],
           "fields": "",
-          "values": true
+          "values": false
         },
-        "showUnfilled": true,
-        "sizing": "auto",
-        "valueMode": "color"
+        "text": {
+          "titleSize": 12,
+          "valueSize": 44
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "DATE COVERAGE SPAN",
+      "description": "The earliest and latest sale dates held in staging, and the number of days between them. Used to confirm the 2023–2025 history is fully loaded. Data: stg.pharmacy_sales_data.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
       },
-      "pluginVersion": "10.4.2",
+      "gridPos": {
+        "h": 5,
+        "w": 5,
+        "x": 14,
+        "y": 3
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT concat(min(salesdate::date), ' to ', max(salesdate::date), '  (', (max(salesdate::date) - min(salesdate::date)), ' days)') AS \"value\" FROM stg.pharmacy_sales_data",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "displayName": "DATE COVERAGE SPAN",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#F9A8D4"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#F9A8D4",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "textMode": "value",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "text": {
+          "titleSize": 16,
+          "valueSize": 26
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "DATA FRESHNESS",
+      "description": "How long ago the last data load into staging finished. Green means under 5 minutes, amber under 30 minutes, red longer than that. It keeps growing between loads. Data: ops.batch_ingestion_log.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 5,
+        "x": 19,
+        "y": 3
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT round(extract(epoch from (now() - max(end_ts))))::float AS \"value\" FROM ops.batch_ingestion_log",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "displayName": "DATA FRESHNESS",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#6EE7B7",
+                "value": null
+              },
+              {
+                "color": "#FCD34D",
+                "value": 300
+              },
+              {
+                "color": "#FCA5A5",
+                "value": 1800
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "textMode": "value",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "titleSize": 16,
+          "valueSize": 44
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "bargauge",
+      "title": "STAGING TABLES - ${storage_measure:text}",
+      "description": "Use the 'Table metric' filter to switch between rows and disk size per staging table (live COUNT(*) / pg_total_relation_size).",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
       "targets": [
         {
           "datasource": {
@@ -473,50 +666,85 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT * FROM (SELECT '01_master_data' AS \"Source\", count(*)::float AS \"Rows\" FROM stg.master_data UNION ALL SELECT '02_manufacturing_data' AS \"Source\", count(*)::float AS \"Rows\" FROM stg.manufacturing_data UNION ALL SELECT '03_manufacturer_delivery_data' AS \"Source\", count(*)::float AS \"Rows\" FROM stg.manufacturer_delivery_data UNION ALL SELECT '04_warehouse_data' AS \"Source\", count(*)::float AS \"Rows\" FROM stg.warehouse_data UNION ALL SELECT '05_pharmacy_sales_data' AS \"Source\", count(*)::float AS \"Rows\" FROM stg.pharmacy_sales_data UNION ALL SELECT '06_hospital_demand_data' AS \"Source\", count(*)::float AS \"Rows\" FROM stg.hospital_demand_data UNION ALL SELECT '07_iot_streaming_data' AS \"Source\", count(*)::float AS \"Rows\" FROM stg.iot_streaming_data) u ORDER BY 2 DESC",
+          "rawSql": "SELECT * FROM (SELECT '01_master_data' AS \"Source\", count(*)::float AS \"Rows\" FROM stg.master_data UNION ALL SELECT '02_manufacturing_data' AS \"Source\", count(*)::float AS \"Rows\" FROM stg.manufacturing_data UNION ALL SELECT '03_manufacturer_delivery_data' AS \"Source\", count(*)::float AS \"Rows\" FROM stg.manufacturer_delivery_data UNION ALL SELECT '04_warehouse_data' AS \"Source\", count(*)::float AS \"Rows\" FROM stg.warehouse_data UNION ALL SELECT '05_pharmacy_sales_data' AS \"Source\", count(*)::float AS \"Rows\" FROM stg.pharmacy_sales_data UNION ALL SELECT '06_hospital_demand_data' AS \"Source\", count(*)::float AS \"Rows\" FROM stg.hospital_demand_data UNION ALL SELECT '07_iot_streaming_data' AS \"Source\", count(*)::float AS \"Rows\" FROM stg.iot_streaming_data) u WHERE '${storage_measure:raw}' = 'rows' ORDER BY 2 DESC",
           "refId": "A"
+        },
+        {
+          "format": "table",
+          "rawSql": "SELECT * FROM (SELECT 'Pharmacy Sales' as \"Source Table\", round(pg_total_relation_size('stg.pharmacy_sales_data') / (1024.0 * 1024.0), 2) as \"Footprint (MB)\" UNION ALL SELECT 'IoT Streaming', round(pg_total_relation_size('stg.iot_streaming_data') / (1024.0 * 1024.0), 2) UNION ALL SELECT 'Warehouse Inventory', round(pg_total_relation_size('stg.warehouse_data') / (1024.0 * 1024.0), 2) UNION ALL SELECT 'Hospital Demand', round(pg_total_relation_size('stg.hospital_demand_data') / (1024.0 * 1024.0), 2) UNION ALL SELECT 'Manufacturer Delivery', round(pg_total_relation_size('stg.manufacturer_delivery_data') / (1024.0 * 1024.0), 2) UNION ALL SELECT 'Manufacturing Orders', round(pg_total_relation_size('stg.manufacturing_data') / (1024.0 * 1024.0), 2) UNION ALL SELECT 'Product Master', round(pg_total_relation_size('stg.master_data') / (1024.0 * 1024.0), 2)) u WHERE '${storage_measure:raw}' = 'mb' ORDER BY 2 DESC",
+          "refId": "B"
         }
       ],
-      "title": "Staged Record Volume by Source Table",
-      "type": "bargauge"
-    },
-    {
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "description": "Total relation footprint (table data + indexes) in megabytes per staging entity",
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "mappings": [],
+          "unit": "short",
           "min": 0,
+          "color": {
+            "mode": "thresholds"
+          },
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "#38BDF8",
                 "value": null
               },
               {
-                "color": "red",
-                "value": 80
+                "color": "#818CF8",
+                "value": 50000
+              },
+              {
+                "color": "#F472B6",
+                "value": 250000
               }
             ]
-          },
-          "unit": "decmbytes"
+          }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "decmbytes"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#2DD4BF",
+                      "value": null
+                    },
+                    {
+                      "color": "#38BDF8",
+                      "value": 25
+                    },
+                    {
+                      "color": "#C4B5FD",
+                      "value": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              }
+            ]
+          }
+        ]
       },
-      "gridPos": {
-        "h": 11,
-        "w": 12,
-        "x": 12,
-        "y": 12
-      },
-      "id": 11,
       "options": {
         "displayMode": "gradient",
         "maxVizHeight": 300,
@@ -533,39 +761,38 @@
         },
         "showUnfilled": true,
         "sizing": "auto",
-        "valueMode": "color"
-      },
-      "pluginVersion": "10.4.2",
-      "targets": [
-        {
-          "format": "table",
-          "rawSql": "SELECT 'Pharmacy Sales' as \"Source Table\", round(pg_total_relation_size('stg.pharmacy_sales_data') / (1024.0 * 1024.0), 2) as \"Footprint (MB)\" UNION ALL SELECT 'IoT Streaming', round(pg_total_relation_size('stg.iot_streaming_data') / (1024.0 * 1024.0), 2) UNION ALL SELECT 'Warehouse Inventory', round(pg_total_relation_size('stg.warehouse_data') / (1024.0 * 1024.0), 2) UNION ALL SELECT 'Hospital Demand', round(pg_total_relation_size('stg.hospital_demand_data') / (1024.0 * 1024.0), 2) UNION ALL SELECT 'Manufacturer Delivery', round(pg_total_relation_size('stg.manufacturer_delivery_data') / (1024.0 * 1024.0), 2) UNION ALL SELECT 'Manufacturing Orders', round(pg_total_relation_size('stg.manufacturing_data') / (1024.0 * 1024.0), 2) UNION ALL SELECT 'Product Master', round(pg_total_relation_size('stg.master_data') / (1024.0 * 1024.0), 2) ORDER BY \"Footprint (MB)\" DESC",
-          "refId": "A"
+        "valueMode": "color",
+        "text": {
+          "titleSize": 17,
+          "valueSize": 20
         }
-      ],
-      "title": "Storage Footprint by Table (MB)",
-      "type": "bargauge"
+      }
     },
     {
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 23
-      },
-      "id": 102,
-      "title": "Ingestion Quality & Staging Entity Audit",
-      "type": "row"
-    },
-    {
+      "id": 20,
+      "type": "barchart",
+      "title": "CUMULATIVE ROWS LOADED VS QUARANTINED BY INGESTION SOURCE",
+      "description": "Validation compliance: compares committed records against rejected quarantine packets per source feed.",
       "datasource": {
         "type": "postgres",
         "uid": "Staging-Postgres"
       },
-      "description": "Validation compliance: Compares committed records against rejected quarantine packets per source feed",
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT source_name as \"Source Stream\", sum(rows_loaded) as \"Loaded\", sum(rows_rejected) as \"Quarantined\" FROM ops.batch_ingestion_log WHERE ('${stream:raw}' = 'ALL' OR source_name = '${stream:raw}') GROUP BY source_name ORDER BY \"Loaded\" DESC",
+          "refId": "A"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
+          "unit": "short",
           "color": {
             "mode": "palette-classic"
           },
@@ -589,22 +816,7 @@
             "thresholdsStyle": {
               "mode": "off"
             }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
+          }
         },
         "overrides": [
           {
@@ -616,7 +828,7 @@
               {
                 "id": "color",
                 "value": {
-                  "fixedColor": "#73BF69",
+                  "fixedColor": "#6EE7B7",
                   "mode": "fixed"
                 }
               }
@@ -631,7 +843,7 @@
               {
                 "id": "color",
                 "value": {
-                  "fixedColor": "#E02F44",
+                  "fixedColor": "#FCA5A5",
                   "mode": "fixed"
                 }
               }
@@ -639,20 +851,12 @@
           }
         ]
       },
-      "gridPos": {
-        "h": 11,
-        "w": 10,
-        "x": 0,
-        "y": 24
-      },
-      "id": 20,
       "options": {
-        "barRadius": 0,
+        "barRadius": 0.2,
         "barWidth": 0.6,
         "fullHighlight": false,
         "groupWidth": 0.7,
         "legend": {
-          "calcs": [],
           "displayMode": "list",
           "placement": "bottom",
           "showLegend": true
@@ -667,56 +871,55 @@
         "xField": "Source Stream",
         "xTickLabelRotation": 0,
         "xTickLabelSpacing": 0
-      },
-      "targets": [
-        {
-          "format": "table",
-          "rawSql": "SELECT source_name as \"Source Stream\", sum(rows_loaded) as \"Loaded\", sum(rows_rejected) as \"Quarantined\" FROM ops.batch_ingestion_log GROUP BY source_name ORDER BY \"Loaded\" DESC",
-          "refId": "A"
-        }
-      ],
-      "title": "Cumulative Rows Loaded vs Quarantined by Ingestion Source",
-      "type": "barchart"
+      }
     },
     {
+      "id": 21,
+      "type": "table",
+      "title": "STAGING SCHEMA INVENTORY & ENTITY STORAGE MATRIX",
+      "description": "Physical storage (table + toast + index) and record counts for the 7 staging source tables.",
       "datasource": {
         "type": "postgres",
         "uid": "Staging-Postgres"
       },
-      "description": "Physical storage (table + toast + index) and record counts for the 7 staging source tables.",
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 18
+      },
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT tablename AS \"Table Entity\", CASE tablename WHEN 'pharmacy_sales_data' THEN (SELECT count(*) FROM stg.pharmacy_sales_data) WHEN 'iot_streaming_data' THEN (SELECT count(*) FROM stg.iot_streaming_data) WHEN 'warehouse_data' THEN (SELECT count(*) FROM stg.warehouse_data) WHEN 'hospital_demand_data' THEN (SELECT count(*) FROM stg.hospital_demand_data) WHEN 'manufacturer_delivery_data' THEN (SELECT count(*) FROM stg.manufacturer_delivery_data) WHEN 'manufacturing_data' THEN (SELECT count(*) FROM stg.manufacturing_data) WHEN 'master_data' THEN (SELECT count(*) FROM stg.master_data) ELSE 0 END AS \"Total Rows\", pg_size_pretty(pg_total_relation_size('stg.' || tablename)) AS \"Disk Allocation\" FROM pg_tables WHERE schemaname = 'stg' AND ('${tbl:raw}' = 'ALL' OR tablename = '${tbl:raw}') AND tablename IN ('master_data', 'manufacturing_data', 'manufacturer_delivery_data', 'warehouse_data', 'pharmacy_sales_data', 'hospital_demand_data', 'iot_streaming_data') ORDER BY pg_total_relation_size('stg.' || tablename) DESC",
+          "refId": "A"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
           "color": {
             "mode": "thresholds"
           },
-          "custom": {
-            "align": "auto",
-            "cellOptions": {
-              "type": "auto"
-            },
-            "inspect": false
-          },
-          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "#73BF69",
+                "color": "text",
                 "value": null
               }
             ]
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
           }
         },
         "overrides": []
       },
-      "gridPos": {
-        "h": 11,
-        "w": 14,
-        "x": 10,
-        "y": 24
-      },
-      "id": 21,
       "options": {
+        "showHeader": true,
         "cellHeight": "sm",
         "footer": {
           "countRows": false,
@@ -727,282 +930,11 @@
             "sum"
           ],
           "show": true
-        },
-        "showHeader": true
-      },
-      "pluginVersion": "10.4.2",
-      "targets": [
-        {
-          "format": "table",
-          "rawSql": "SELECT tablename AS \"Table Entity\", CASE tablename WHEN 'pharmacy_sales_data' THEN (SELECT count(*) FROM stg.pharmacy_sales_data) WHEN 'iot_streaming_data' THEN (SELECT count(*) FROM stg.iot_streaming_data) WHEN 'warehouse_data' THEN (SELECT count(*) FROM stg.warehouse_data) WHEN 'hospital_demand_data' THEN (SELECT count(*) FROM stg.hospital_demand_data) WHEN 'manufacturer_delivery_data' THEN (SELECT count(*) FROM stg.manufacturer_delivery_data) WHEN 'manufacturing_data' THEN (SELECT count(*) FROM stg.manufacturing_data) WHEN 'master_data' THEN (SELECT count(*) FROM stg.master_data) ELSE 0 END AS \"Total Rows\", pg_size_pretty(pg_total_relation_size('stg.' || tablename)) AS \"Disk Allocation\" FROM pg_tables WHERE schemaname = 'stg' AND tablename IN ('master_data', 'manufacturing_data', 'manufacturer_delivery_data', 'warehouse_data', 'pharmacy_sales_data', 'hospital_demand_data', 'iot_streaming_data') ORDER BY pg_total_relation_size('stg.' || tablename) DESC",
-          "refId": "A"
         }
-      ],
-      "title": "Staging Schema Inventory & Entity Storage Matrix",
-      "type": "table"
-    },
-    {
-      "id": 900,
-      "type": "stat",
-      "title": "Refresh cycle (0 = baseline)",
-      "description": "Number of refreshes published to the mart since the baseline publish. Source: mart.p1_refresh_status",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "targets": [
-        {
-          "rawSql": "SELECT GREATEST(COUNT(DISTINCT published_at) - 1, 0)::int AS \"value\" FROM mart.p1_refresh_status",
-          "format": "table",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#3274D9"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": ""
-        },
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "auto",
-        "text": {
-          "titleSize": 12,
-          "valueSize": 24
-        }
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 3,
-        "w": 6,
-        "h": 3
-      }
-    },
-    {
-      "id": 901,
-      "type": "stat",
-      "title": "Last refreshed",
-      "description": "Time since the mart was last published. Source: mart.p1_refresh_status",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "targets": [
-        {
-          "rawSql": "SELECT (EXTRACT(EPOCH FROM MAX(published_at)) * 1000)::bigint AS \"value\" FROM mart.p1_refresh_status",
-          "format": "table",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "dateTimeFromNow",
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#1F9E89"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": ""
-        },
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "auto",
-        "text": {
-          "titleSize": 12,
-          "valueSize": 24
-        }
-      },
-      "gridPos": {
-        "x": 6,
-        "y": 3,
-        "w": 6,
-        "h": 3
-      }
-    },
-    {
-      "id": 902,
-      "type": "stat",
-      "title": "Sales fact rows",
-      "description": "Rows in fact_pharmacy_sale at the last publish",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "targets": [
-        {
-          "rawSql": "SELECT row_count::bigint AS \"value\" FROM mart.p1_refresh_status WHERE table_name = 'fact_pharmacy_sale' ORDER BY published_at DESC LIMIT 1",
-          "format": "table",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#FF9830"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": ""
-        },
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "auto",
-        "text": {
-          "titleSize": 12,
-          "valueSize": 24
-        }
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 3,
-        "w": 6,
-        "h": 3
-      }
-    },
-    {
-      "id": 903,
-      "type": "stat",
-      "title": "Demand fact rows",
-      "description": "Rows in fact_hospital_demand at the last publish",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "targets": [
-        {
-          "rawSql": "SELECT row_count::bigint AS \"value\" FROM mart.p1_refresh_status WHERE table_name = 'fact_hospital_demand' ORDER BY published_at DESC LIMIT 1",
-          "format": "table",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#8F3BB8"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": ""
-        },
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "auto",
-        "text": {
-          "titleSize": 12,
-          "valueSize": 24
-        }
-      },
-      "gridPos": {
-        "x": 18,
-        "y": 3,
-        "w": 6,
-        "h": 3
-      }
-    },
-    {
-      "id": 12,
-      "type": "piechart",
-      "title": "Storage Share by Source Table",
-      "description": "Share of the staging disk footprint contributed by each source table.",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "targets": [
-        {
-          "format": "table",
-          "rawSql": "SELECT 'Pharmacy Sales' as \"Source Table\", round(pg_total_relation_size('stg.pharmacy_sales_data') / (1024.0 * 1024.0), 2) as \"Footprint (MB)\" UNION ALL SELECT 'IoT Streaming', round(pg_total_relation_size('stg.iot_streaming_data') / (1024.0 * 1024.0), 2) UNION ALL SELECT 'Warehouse Inventory', round(pg_total_relation_size('stg.warehouse_data') / (1024.0 * 1024.0), 2) UNION ALL SELECT 'Hospital Demand', round(pg_total_relation_size('stg.hospital_demand_data') / (1024.0 * 1024.0), 2) UNION ALL SELECT 'Manufacturer Delivery', round(pg_total_relation_size('stg.manufacturer_delivery_data') / (1024.0 * 1024.0), 2) UNION ALL SELECT 'Manufacturing Orders', round(pg_total_relation_size('stg.manufacturing_data') / (1024.0 * 1024.0), 2) UNION ALL SELECT 'Product Master', round(pg_total_relation_size('stg.master_data') / (1024.0 * 1024.0), 2) ORDER BY \"Footprint (MB)\" DESC",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "unit": "decmbytes",
-          "mappings": []
-        },
-        "overrides": []
-      },
-      "options": {
-        "pieType": "donut",
-        "displayLabels": [
-          "percent"
-        ],
-        "legend": {
-          "displayMode": "table",
-          "placement": "right",
-          "showLegend": true,
-          "values": [
-            "percent",
-            "value"
-          ]
-        },
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": true
-        },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none"
-        }
-      },
-      "gridPos": {
-        "h": 9,
-        "w": 12,
-        "x": 0,
-        "y": 35
       }
     }
   ],
-  "refresh": "10s",
-  "schemaVersion": 39,
-  "tags": [
-    "pharma",
-    "staging",
-    "storage",
-    "database",
-    "operations"
-  ],
-  "templating": {
+  "annotations": {
     "list": []
   },
   "time": {
@@ -1033,9 +965,6 @@
       "5y"
     ]
   },
-  "timezone": "browser",
-  "title": "Storage & Staging Health",
-  "uid": "storage-staging",
-  "version": 8,
+  "liveNow": false,
   "weekStart": ""
 }

@@ -1,239 +1,736 @@
 {
-  "id": null,
-  "uid": "bi-fast-slow",
-  "title": "Fast vs Slow Movers",
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
   "description": "Decision: Which medicines to promote or review?",
-  "tags": [
-    "pharma",
-    "bi",
-    "movers",
-    "medicine"
-  ],
-  "timezone": "browser",
-  "schemaVersion": 39,
-  "version": 1,
-  "refresh": "10s",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
   "links": [
     {
-      "title": "Channel Revenue & Margin",
-      "type": "link",
-      "url": "/d/bi-channel-margin/channel-revenue-margin",
+      "asDropdown": true,
       "icon": "dashboard",
-      "tooltip": "Back to commercial view"
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [
+        "bi"
+      ],
+      "targetBlank": false,
+      "title": "Commercial BI",
+      "tooltip": "",
+      "type": "dashboards",
+      "url": ""
     },
     {
-      "title": "Hospital Forecast vs Actual",
-      "type": "link",
-      "url": "/d/bi-hospital-forecast/hospital-forecast-vs-actual",
-      "icon": "dashboard",
-      "tooltip": "Drill into hospital fulfillment"
+      "asDropdown": true,
+      "icon": "bolt",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [
+        "operations"
+      ],
+      "targetBlank": false,
+      "title": "Pipeline & Ops",
+      "tooltip": "",
+      "type": "dashboards",
+      "url": ""
     }
   ],
-  "templating": {
-    "list": [
-      {
-        "name": "therapeutic_class",
-        "type": "query",
-        "label": "Therapeutic Class",
-        "datasource": {
-          "type": "postgres",
-          "uid": "Staging-Postgres"
-        },
-        "query": "SELECT DISTINCT therapeutic_class FROM mart.p1_movers WHERE therapeutic_class IS NOT NULL AND therapeutic_class <> '' ORDER BY 1",
-        "multi": false,
-        "includeAll": true,
-        "allValue": "ALL",
-        "current": {
-          "text": "All",
-          "value": "ALL"
-        },
-        "refresh": 1
-      },
-      {
-        "name": "cold_chain",
-        "type": "query",
-        "label": "Cold Chain (Y/N)",
-        "datasource": {
-          "type": "postgres",
-          "uid": "Staging-Postgres"
-        },
-        "query": "SELECT DISTINCT cold_chain_flag FROM mart.p1_movers WHERE cold_chain_flag IS NOT NULL AND cold_chain_flag <> '' ORDER BY 1",
-        "multi": false,
-        "includeAll": true,
-        "allValue": "ALL",
-        "current": {
-          "text": "All",
-          "value": "ALL"
-        },
-        "refresh": 1
-      }
-    ]
-  },
+  "liveNow": false,
   "panels": [
     {
-      "id": 1,
-      "type": "text",
-      "title": "",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "description": "How many times the data mart has been refreshed with new data since the first (baseline) load. 0 = baseline only; 2 = both demo refreshes are done.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "#CBD5E1",
+            "mode": "fixed"
+          },
+          "displayName": "REFRESHES SINCE BASELINE",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
       "gridPos": {
-        "h": 2,
-        "w": 24,
+        "h": 3,
+        "w": 6,
         "x": 0,
         "y": 0
       },
+      "id": 900,
       "options": {
-        "mode": "html",
-        "content": "\n<div style=\"display: flex; justify-content: space-between; align-items: center; background: linear-gradient(90deg, #181B1F 0%, #1e2228 100%); padding: 10px 18px; border-radius: 6px; border-left: 4px solid #3274D9; margin-bottom: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.3);\">\n  <div>\n    <div style=\"font-size: 16px; font-weight: 600; color: #FFFFFF; letter-spacing: 0.3px;\">Medicine Velocity: Fast vs Slow Movers Portfolio</div>\n    <div style=\"font-size: 12px; color: #8E8E93; margin-top: 2px;\"><b>Primary Decision:</b> Which pharmaceutical formulations to promote, reorder, or review for delisting &nbsp;|&nbsp; <b>Audience:</b> Formulary Manager & Brand Leads &nbsp;|&nbsp; <b>Coverage:</b> 2023\u20132026 &nbsp;|&nbsp; <b>Auto-Refresh:</b> 10s</div>\n  </div>\n  <div style=\"display: flex; gap: 8px;\">\n    <a href=\"/d/bi-channel-margin/channel-revenue-and-margin\" style=\"background: #22262E; color: #61AFFE; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3274D9;\">\ud83d\udcca Channel Margin</a>\n    <a href=\"/d/bi-hospital-forecast/hospital-forecast-vs-actual\" style=\"background: #22262E; color: #49DA9A; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #299C46;\">\ud83c\udfe5 Hospital Demand</a>\n    <a href=\"/d/bi-fast-slow/fast-vs-slow-movers\" style=\"background: #22262E; color: #FADE2A; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #EAB839;\">\u26a1 Fast / Slow</a>\n    <a href=\"/d/batch-ingestion/batch-ingestion-operations\" style=\"background: #22262E; color: #B3BAC5; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3A3F4B;\">\ud83d\udce6 Batch DE</a>\n    <a href=\"/d/streaming-ingestion/streaming-ingestion-operations\" style=\"background: #22262E; color: #B3BAC5; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3A3F4B;\">\ud83d\udce1 Streaming DE</a>\n    <a href=\"/d/storage-staging/storage-and-staging-health\" style=\"background: #22262E; color: #B3BAC5; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3A3F4B;\">\ud83d\uddc4\ufe0f Storage DE</a>\n    <a href=\"/d/query-performance/analytical-query-performance\" style=\"background: #22262E; color: #B3BAC5; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3A3F4B;\">\u26a1 Query DE</a>\n  </div>\n</div>\n"
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {
+          "titleSize": 15,
+          "valueSize": 26
+        },
+        "textMode": "value",
+        "wideLayout": false
       },
-      "transparent": true
+      "pluginVersion": "10.4.2",
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT GREATEST(COUNT(DISTINCT published_at) - 1, 0)::int AS \"value\" FROM mart.p1_refresh_status",
+          "refId": "A"
+        }
+      ],
+      "title": "REFRESHES SINCE BASELINE",
+      "type": "stat"
     },
     {
-      "id": 10,
-      "type": "bargauge",
-      "title": "Top 10 Fast Movers - Packs Sold",
-      "description": "Highest-volume medicines within the selected therapeutic class / cold-chain filter",
       "datasource": {
         "type": "postgres",
         "uid": "Staging-Postgres"
       },
-      "targets": [
-        {
-          "rawSql": "WITH f AS (SELECT med_name, SUM(qty) AS qty FROM mart.p1_movers WHERE ('$therapeutic_class' = 'ALL' OR therapeutic_class = '$therapeutic_class') AND ('$cold_chain' = 'ALL' OR cold_chain_flag = '$cold_chain') GROUP BY med_name) SELECT med_name AS \"Medicine\", qty::bigint AS \"Packs Sold\" FROM f ORDER BY qty DESC LIMIT 10",
-          "format": "table",
-          "refId": "A"
-        }
-      ],
+      "description": "How long ago the data mart was last updated with new data.",
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
           "color": {
-            "mode": "fixed",
-            "fixedColor": "#3274D9"
+            "fixedColor": "#CBD5E1",
+            "mode": "fixed"
           },
-          "custom": {},
-          "min": 0,
+          "displayName": "LAST REFRESHED",
+          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
                 "color": "green",
                 "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
               }
             ]
-          }
+          },
+          "unit": "dateTimeFromNow"
         },
         "overrides": []
       },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 6,
+        "y": 0
+      },
+      "id": 901,
       "options": {
-        "displayMode": "gradient",
-        "maxVizHeight": 300,
-        "minVizHeight": 10,
-        "minVizWidth": 0,
-        "namePlacement": "auto",
-        "orientation": "horizontal",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
           ],
           "fields": "",
-          "values": true
+          "values": false
         },
-        "showUnfilled": true,
-        "sizing": "auto",
-        "valueMode": "color"
+        "showPercentChange": false,
+        "text": {
+          "titleSize": 15,
+          "valueSize": 26
+        },
+        "textMode": "value",
+        "wideLayout": false
       },
-      "gridPos": {
-        "h": 13,
-        "w": 12,
-        "x": 0,
-        "y": 10
-      }
+      "pluginVersion": "10.4.2",
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT (EXTRACT(EPOCH FROM MAX(published_at)) * 1000)::bigint AS \"value\" FROM mart.p1_refresh_status",
+          "refId": "A"
+        }
+      ],
+      "title": "LAST REFRESHED",
+      "type": "stat"
     },
     {
-      "id": 11,
-      "type": "bargauge",
-      "title": "Top 10 Slow Movers - Packs Sold",
-      "description": "Lowest-volume medicines within the selected filters: candidates for review or delisting",
       "datasource": {
         "type": "postgres",
         "uid": "Staging-Postgres"
       },
-      "targets": [
-        {
-          "rawSql": "WITH f AS (SELECT med_name, SUM(qty) AS qty FROM mart.p1_movers WHERE ('$therapeutic_class' = 'ALL' OR therapeutic_class = '$therapeutic_class') AND ('$cold_chain' = 'ALL' OR cold_chain_flag = '$cold_chain') GROUP BY med_name) SELECT med_name AS \"Medicine\", qty::bigint AS \"Packs Sold\" FROM f ORDER BY qty ASC LIMIT 10",
-          "format": "table",
-          "refId": "A"
-        }
-      ],
+      "description": "Number of sales transactions now in the data mart. The figure in brackets is how many the latest refresh added.",
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "displayName": "SALES RECORDS LOADED",
           "color": {
             "mode": "fixed",
-            "fixedColor": "#EAB839"
-          },
-          "custom": {},
-          "min": 0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
+            "fixedColor": "#CBD5E1"
           }
-        },
-        "overrides": []
-      },
-      "options": {
-        "displayMode": "gradient",
-        "maxVizHeight": 300,
-        "minVizHeight": 10,
-        "minVizWidth": 0,
-        "namePlacement": "auto",
-        "orientation": "horizontal",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": true
-        },
-        "showUnfilled": true,
-        "sizing": "auto",
-        "valueMode": "color"
+        }
       },
       "gridPos": {
-        "h": 13,
-        "w": 12,
+        "h": 3,
+        "w": 6,
         "x": 12,
-        "y": 10
-      }
+        "y": 0
+      },
+      "id": 902,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {
+          "titleSize": 15,
+          "valueSize": 24
+        },
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "10.4.2",
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "WITH r AS (SELECT row_count, ROW_NUMBER() OVER (ORDER BY published_at DESC) AS rn FROM mart.p1_refresh_status WHERE table_name = 'fact_pharmacy_sale') SELECT to_char(MAX(row_count) FILTER (WHERE rn = 1), 'FM999,999,999') || '  (+' || to_char(COALESCE(MAX(row_count) FILTER (WHERE rn = 1) - MAX(row_count) FILTER (WHERE rn = 2), 0), 'FM999,999,999') || ')' AS \"value\" FROM r",
+          "refId": "A"
+        }
+      ],
+      "title": "SALES RECORDS LOADED",
+      "type": "stat"
     },
     {
-      "id": 20,
-      "type": "table",
-      "title": "Fast & Slow Movers by Therapeutic Class",
-      "description": "Top 10 and bottom 10 medicines by packs sold within the selected filters (ranks computed after filtering)",
       "datasource": {
         "type": "postgres",
         "uid": "Staging-Postgres"
       },
+      "description": "Number of hospital demand records now in the data mart. The figure in brackets is how many the latest refresh added.",
+      "fieldConfig": {
+        "defaults": {
+          "displayName": "HOSPITAL DEMAND RECORDS LOADED",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#CBD5E1"
+          }
+        }
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "id": 903,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {
+          "titleSize": 15,
+          "valueSize": 24
+        },
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "10.4.2",
       "targets": [
         {
-          "rawSql": "WITH f AS (SELECT med_name, MAX(therapeutic_class) AS therapeutic_class, MAX(cold_chain_flag) AS cold_chain_flag, SUM(qty) AS qty FROM mart.p1_movers WHERE ('$therapeutic_class' = 'ALL' OR therapeutic_class = '$therapeutic_class') AND ('$cold_chain' = 'ALL' OR cold_chain_flag = '$cold_chain') GROUP BY med_name), r AS (SELECT *, rank() OVER (ORDER BY qty DESC) AS fast_rank, rank() OVER (ORDER BY qty ASC) AS slow_rank FROM f) SELECT med_name AS \"Medicine\", COALESCE(NULLIF(therapeutic_class, ''), 'Unclassified') AS \"Therapeutic Class\", cold_chain_flag AS \"Cold Chain\", qty::bigint AS \"Packs Sold\", fast_rank AS \"Fast Rank\", slow_rank AS \"Slow Rank\", CASE WHEN fast_rank <= 10 THEN 'Fast mover' ELSE 'Slow mover' END AS \"Category\" FROM r WHERE fast_rank <= 10 OR slow_rank <= 10 ORDER BY CASE WHEN fast_rank <= 10 THEN 0 ELSE 1 END, CASE WHEN fast_rank <= 10 THEN fast_rank ELSE slow_rank END",
           "format": "table",
+          "rawSql": "WITH r AS (SELECT row_count, ROW_NUMBER() OVER (ORDER BY published_at DESC) AS rn FROM mart.p1_refresh_status WHERE table_name = 'fact_hospital_demand') SELECT to_char(MAX(row_count) FILTER (WHERE rn = 1), 'FM999,999,999') || '  (+' || to_char(COALESCE(MAX(row_count) FILTER (WHERE rn = 1) - MAX(row_count) FILTER (WHERE rn = 2), 0), 'FM999,999,999') || ')' AS \"value\" FROM r",
           "refId": "A"
         }
       ],
+      "title": "HOSPITAL DEMAND RECORDS LOADED",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "description": "How many distinct medicines are included in the charts below after applying the therapeutic class, cold chain and search filters. Data: mart.p1_movers.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "#7DD3FC",
+            "mode": "fixed"
+          },
+          "displayName": "Different medicines matching your filters",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#7DD3FC",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 0,
+        "y": 3
+      },
+      "id": 2,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 48
+        },
+        "textMode": "value_and_name",
+        "wideLayout": false
+      },
+      "pluginVersion": "10.4.2",
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT COUNT(DISTINCT med_name)::int AS \"value\" FROM mart.p1_movers WHERE ('${med:raw}' = '' OR med_name ILIKE '%${med:raw}%') AND ('${therapeutic_class:raw}' = 'ALL' OR therapeutic_class = '${therapeutic_class:raw}') AND ('${cold_chain:raw}' = 'ALL' OR cold_chain_flag = '${cold_chain:raw}')",
+          "refId": "A"
+        }
+      ],
+      "title": "MEDICINES IN VIEW",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "description": "How much of the total sales volume (in packs) comes from the 10 fastest-moving medicines. A high number means sales depend on just a few products. Data: mart.p1_movers.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "#6EE7B7",
+            "mode": "fixed"
+          },
+          "decimals": 1,
+          "displayName": "Share of all packs sold by the 10 best sellers",
+          "mappings": [],
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#6EE7B7",
+                "value": null
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 6,
+        "y": 3
+      },
+      "id": 3,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 48
+        },
+        "textMode": "value_and_name",
+        "wideLayout": false
+      },
+      "pluginVersion": "10.4.2",
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "WITH f AS (SELECT med_name, SUM(qty) AS qty FROM mart.p1_movers WHERE ('${med:raw}' = '' OR med_name ILIKE '%${med:raw}%') AND ('${therapeutic_class:raw}' = 'ALL' OR therapeutic_class = '${therapeutic_class:raw}') AND ('${cold_chain:raw}' = 'ALL' OR cold_chain_flag = '${cold_chain:raw}') GROUP BY med_name), r AS (SELECT qty, rank() OVER (ORDER BY qty DESC) AS fr FROM f) SELECT round((100.0 * SUM(qty) FILTER (WHERE fr <= 10) / NULLIF(SUM(qty), 0))::numeric, 1)::float AS \"value\" FROM r",
+          "refId": "A"
+        }
+      ],
+      "title": "TOP-10 VOLUME SHARE %",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "description": "How much of the total sales volume (in packs) comes from the 10 slowest-moving medicines. A very low number marks products to review for delisting. Data: mart.p1_movers.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "#C4B5FD",
+            "mode": "fixed"
+          },
+          "decimals": 1,
+          "displayName": "Share of all packs sold by the 10 slowest sellers",
+          "mappings": [],
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#C4B5FD",
+                "value": null
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 12,
+        "y": 3
+      },
+      "id": 4,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 48
+        },
+        "textMode": "value_and_name",
+        "wideLayout": false
+      },
+      "pluginVersion": "10.4.2",
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "WITH f AS (SELECT med_name, SUM(qty) AS qty FROM mart.p1_movers WHERE ('${med:raw}' = '' OR med_name ILIKE '%${med:raw}%') AND ('${therapeutic_class:raw}' = 'ALL' OR therapeutic_class = '${therapeutic_class:raw}') AND ('${cold_chain:raw}' = 'ALL' OR cold_chain_flag = '${cold_chain:raw}') GROUP BY med_name), r AS (SELECT qty, rank() OVER (ORDER BY qty ASC) AS sr FROM f) SELECT round((100.0 * SUM(qty) FILTER (WHERE sr <= 10) / NULLIF(SUM(qty), 0))::numeric, 1)::float AS \"value\" FROM r",
+          "refId": "A"
+        }
+      ],
+      "title": "BOTTOM-10 VOLUME SHARE %",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "description": "The percentage of all packs sold that are cold chain medicines (kept at 2–8°C). It always covers all medicines, so the Cold chain filter does not change it. Data: mart.p1_movers.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "#F9A8D4",
+            "mode": "fixed"
+          },
+          "decimals": 1,
+          "displayName": "Share of packs sold that need refrigeration",
+          "mappings": [],
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#F9A8D4",
+                "value": null
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 18,
+        "y": 3
+      },
+      "id": 5,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 48
+        },
+        "textMode": "value_and_name",
+        "wideLayout": false
+      },
+      "pluginVersion": "10.4.2",
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "SELECT round((100.0 * SUM(qty) FILTER (WHERE cold_chain_flag = 'Y') / NULLIF(SUM(qty), 0))::numeric, 1)::float AS \"value\" FROM mart.p1_movers WHERE ('${med:raw}' = '' OR med_name ILIKE '%${med:raw}%') AND ('${therapeutic_class:raw}' = 'ALL' OR therapeutic_class = '${therapeutic_class:raw}')",
+          "refId": "A"
+        }
+      ],
+      "title": "COLD-CHAIN VOLUME SHARE %",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "description": "Highest-volume medicines within the selected therapeutic class / cold-chain filter.",
       "fieldConfig": {
         "defaults": {
           "color": {
             "mode": "thresholds"
           },
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#2DD4BF",
+                "value": null
+              },
+              {
+                "color": "#38BDF8",
+                "value": 25000
+              },
+              {
+                "color": "#818CF8",
+                "value": 75000
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "id": 10,
+      "options": {
+        "displayMode": "gradient",
+        "maxVizHeight": 300,
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "namePlacement": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": true
+        },
+        "showUnfilled": true,
+        "sizing": "auto",
+        "text": {
+          "titleSize": 17,
+          "valueSize": 20
+        },
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.4.2",
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "WITH f AS (SELECT med_name, SUM(qty) AS qty FROM mart.p1_movers WHERE ('${med:raw}' = '' OR med_name ILIKE '%${med:raw}%') AND ('${therapeutic_class:raw}' = 'ALL' OR therapeutic_class = '${therapeutic_class:raw}') AND ('${cold_chain:raw}' = 'ALL' OR cold_chain_flag = '${cold_chain:raw}') GROUP BY med_name) SELECT med_name AS \"Medicine\", qty::bigint AS \"Packs Sold\" FROM f ORDER BY qty DESC LIMIT 10",
+          "refId": "A"
+        }
+      ],
+      "title": "TOP 10 FAST MOVERS - PACKS SOLD",
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "description": "Lowest-volume medicines within the selected filters: candidates for review or delisting.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#FCA5A5",
+                "value": null
+              },
+              {
+                "color": "#FCD34D",
+                "value": 500
+              },
+              {
+                "color": "#93C5FD",
+                "value": 2500
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "id": 11,
+      "options": {
+        "displayMode": "gradient",
+        "maxVizHeight": 300,
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "namePlacement": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": true
+        },
+        "showUnfilled": true,
+        "sizing": "auto",
+        "text": {
+          "titleSize": 17,
+          "valueSize": 20
+        },
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.4.2",
+      "targets": [
+        {
+          "format": "table",
+          "rawSql": "WITH f AS (SELECT med_name, SUM(qty) AS qty FROM mart.p1_movers WHERE ('${med:raw}' = '' OR med_name ILIKE '%${med:raw}%') AND ('${therapeutic_class:raw}' = 'ALL' OR therapeutic_class = '${therapeutic_class:raw}') AND ('${cold_chain:raw}' = 'ALL' OR cold_chain_flag = '${cold_chain:raw}') GROUP BY med_name) SELECT med_name AS \"Medicine\", qty::bigint AS \"Packs Sold\" FROM f ORDER BY qty ASC LIMIT 10",
+          "refId": "A"
+        }
+      ],
+      "title": "TOP 10 SLOW MOVERS - PACKS SOLD",
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "description": "Top 10 and bottom 10 medicines by packs sold within the selected filters (ranks computed after filtering).",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -244,428 +741,151 @@
             ]
           }
         },
-        "overrides": []
-      },
-      "options": {
-        "showHeader": true,
-        "cellHeight": "sm",
-        "footer": {
-          "show": false
-        }
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Category"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "Fast mover": {
+                        "color": "#6EE7B7",
+                        "text": "Fast mover"
+                      },
+                      "Slow mover": {
+                        "color": "#FCA5A5",
+                        "text": "Slow mover"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 22,
         "w": 24,
         "x": 0,
-        "y": 23
-      }
-    },
-    {
-      "id": 99,
-      "type": "text",
-      "title": "",
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 45
+        "y": 20
       },
+      "id": 20,
       "options": {
-        "mode": "markdown",
-        "content": "*KPI definitions: Fast mover = top 10 by packs sold | Slow mover = bottom 10 by packs sold | Ranks are computed after the therapeutic-class and cold-chain filters, so each view shows up to 10 medicines | Source: mart.p1_movers (published by the Phase 1 refresh)*"
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true
       },
-      "transparent": true
-    },
-    {
-      "id": 2,
-      "type": "stat",
-      "title": "Medicines in View",
-      "description": "",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
+      "pluginVersion": "10.4.2",
       "targets": [
         {
-          "rawSql": "SELECT COUNT(DISTINCT med_name)::int AS \"value\" FROM mart.p1_movers WHERE ('$therapeutic_class' = 'ALL' OR therapeutic_class = '$therapeutic_class') AND ('$cold_chain' = 'ALL' OR cold_chain_flag = '$cold_chain')",
           "format": "table",
+          "rawSql": "WITH f AS (SELECT med_name, MAX(therapeutic_class) AS therapeutic_class, MAX(cold_chain_flag) AS cold_chain_flag, SUM(qty) AS qty FROM mart.p1_movers WHERE ('${med:raw}' = '' OR med_name ILIKE '%${med:raw}%') AND ('${therapeutic_class:raw}' = 'ALL' OR therapeutic_class = '${therapeutic_class:raw}') AND ('${cold_chain:raw}' = 'ALL' OR cold_chain_flag = '${cold_chain:raw}') GROUP BY med_name), r AS (SELECT *, rank() OVER (ORDER BY qty DESC) AS fast_rank, rank() OVER (ORDER BY qty ASC) AS slow_rank FROM f) SELECT med_name AS \"Medicine\", COALESCE(NULLIF(therapeutic_class, ''), 'Unclassified') AS \"Therapeutic Class\", cold_chain_flag AS \"Cold Chain\", qty::bigint AS \"Packs Sold\", fast_rank AS \"Fast Rank\", slow_rank AS \"Slow Rank\", CASE WHEN fast_rank <= 10 THEN 'Fast mover' ELSE 'Slow mover' END AS \"Category\" FROM r WHERE fast_rank <= 10 OR slow_rank <= 10 ORDER BY CASE WHEN fast_rank <= 10 THEN 0 ELSE 1 END, CASE WHEN fast_rank <= 10 THEN fast_rank ELSE slow_rank END",
           "refId": "A"
         }
       ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#3274D9"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": ""
-        },
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "auto",
-        "text": {
-          "titleSize": 12,
-          "valueSize": 24
-        }
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 5,
-        "w": 6,
-        "h": 5
-      }
-    },
-    {
-      "id": 3,
-      "type": "stat",
-      "title": "Top-10 Volume Share %",
-      "description": "",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "targets": [
-        {
-          "rawSql": "WITH f AS (SELECT med_name, SUM(qty) AS qty FROM mart.p1_movers WHERE ('$therapeutic_class' = 'ALL' OR therapeutic_class = '$therapeutic_class') AND ('$cold_chain' = 'ALL' OR cold_chain_flag = '$cold_chain') GROUP BY med_name), r AS (SELECT qty, rank() OVER (ORDER BY qty DESC) AS fr FROM f) SELECT round((100.0 * SUM(qty) FILTER (WHERE fr <= 10) / NULLIF(SUM(qty), 0))::numeric, 1)::float AS \"value\" FROM r",
-          "format": "table",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#1F9E89"
-          },
-          "decimals": 1
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": ""
-        },
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "auto",
-        "text": {
-          "titleSize": 12,
-          "valueSize": 24
-        }
-      },
-      "gridPos": {
-        "x": 6,
-        "y": 5,
-        "w": 6,
-        "h": 5
-      }
-    },
-    {
-      "id": 4,
-      "type": "stat",
-      "title": "Bottom-10 Volume Share %",
-      "description": "",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "targets": [
-        {
-          "rawSql": "WITH f AS (SELECT med_name, SUM(qty) AS qty FROM mart.p1_movers WHERE ('$therapeutic_class' = 'ALL' OR therapeutic_class = '$therapeutic_class') AND ('$cold_chain' = 'ALL' OR cold_chain_flag = '$cold_chain') GROUP BY med_name), r AS (SELECT qty, rank() OVER (ORDER BY qty ASC) AS sr FROM f) SELECT round((100.0 * SUM(qty) FILTER (WHERE sr <= 10) / NULLIF(SUM(qty), 0))::numeric, 1)::float AS \"value\" FROM r",
-          "format": "table",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#FF9830"
-          },
-          "decimals": 1
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": ""
-        },
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "auto",
-        "text": {
-          "titleSize": 12,
-          "valueSize": 24
-        }
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 5,
-        "w": 6,
-        "h": 5
-      }
-    },
-    {
-      "id": 5,
-      "type": "stat",
-      "title": "Cold-chain Volume Share %",
-      "description": "",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "targets": [
-        {
-          "rawSql": "SELECT round((100.0 * SUM(qty) FILTER (WHERE cold_chain_flag = 'Y') / NULLIF(SUM(qty), 0))::numeric, 1)::float AS \"value\" FROM mart.p1_movers WHERE ('$therapeutic_class' = 'ALL' OR therapeutic_class = '$therapeutic_class')",
-          "format": "table",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#8F3BB8"
-          },
-          "decimals": 1
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": ""
-        },
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "auto",
-        "text": {
-          "titleSize": 12,
-          "valueSize": 24
-        }
-      },
-      "gridPos": {
-        "x": 18,
-        "y": 5,
-        "w": 6,
-        "h": 5
-      }
-    },
-    {
-      "id": 900,
-      "type": "stat",
-      "title": "Refresh cycle (0 = baseline)",
-      "description": "Number of refreshes published to the mart since the baseline publish. Source: mart.p1_refresh_status",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "targets": [
-        {
-          "rawSql": "SELECT GREATEST(COUNT(DISTINCT published_at) - 1, 0)::int AS \"value\" FROM mart.p1_refresh_status",
-          "format": "table",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#3274D9"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": ""
-        },
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "auto",
-        "text": {
-          "titleSize": 12,
-          "valueSize": 24
-        }
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 2,
-        "w": 6,
-        "h": 3
-      }
-    },
-    {
-      "id": 901,
-      "type": "stat",
-      "title": "Last refreshed",
-      "description": "Time since the mart was last published. Source: mart.p1_refresh_status",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "targets": [
-        {
-          "rawSql": "SELECT (EXTRACT(EPOCH FROM MAX(published_at)) * 1000)::bigint AS \"value\" FROM mart.p1_refresh_status",
-          "format": "table",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "dateTimeFromNow",
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#1F9E89"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": ""
-        },
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "auto",
-        "text": {
-          "titleSize": 12,
-          "valueSize": 24
-        }
-      },
-      "gridPos": {
-        "x": 6,
-        "y": 2,
-        "w": 6,
-        "h": 3
-      }
-    },
-    {
-      "id": 902,
-      "type": "stat",
-      "title": "Sales fact rows",
-      "description": "Rows in fact_pharmacy_sale at the last publish",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "targets": [
-        {
-          "rawSql": "SELECT row_count::bigint AS \"value\" FROM mart.p1_refresh_status WHERE table_name = 'fact_pharmacy_sale' ORDER BY published_at DESC LIMIT 1",
-          "format": "table",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#FF9830"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": ""
-        },
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "auto",
-        "text": {
-          "titleSize": 12,
-          "valueSize": 24
-        }
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 2,
-        "w": 6,
-        "h": 3
-      }
-    },
-    {
-      "id": 903,
-      "type": "stat",
-      "title": "Demand fact rows",
-      "description": "Rows in fact_hospital_demand at the last publish",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "targets": [
-        {
-          "rawSql": "SELECT row_count::bigint AS \"value\" FROM mart.p1_refresh_status WHERE table_name = 'fact_hospital_demand' ORDER BY published_at DESC LIMIT 1",
-          "format": "table",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#8F3BB8"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": ""
-        },
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "auto",
-        "text": {
-          "titleSize": 12,
-          "valueSize": 24
-        }
-      },
-      "gridPos": {
-        "x": 18,
-        "y": 2,
-        "w": 6,
-        "h": 3
-      }
+      "title": "FAST & SLOW MOVERS DETAIL",
+      "type": "table"
     }
   ],
-  "annotations": {
-    "list": []
+  "schemaVersion": 39,
+  "tags": [
+    "pharma",
+    "bi",
+    "movers",
+    "medicine"
+  ],
+  "templating": {
+    "list": [
+      {
+        "allValue": "ALL",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "postgres",
+          "uid": "Staging-Postgres"
+        },
+        "definition": "",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Therapeutic Class",
+        "multi": false,
+        "name": "therapeutic_class",
+        "options": [],
+        "query": "SELECT DISTINCT therapeutic_class FROM mart.p1_movers WHERE therapeutic_class IS NOT NULL AND therapeutic_class <> '' ORDER BY 1",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "allValue": "ALL",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "postgres",
+          "uid": "Staging-Postgres"
+        },
+        "definition": "",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Cold Chain (Y/N)",
+        "multi": false,
+        "name": "cold_chain",
+        "options": [],
+        "query": "SELECT DISTINCT cold_chain_flag FROM mart.p1_movers WHERE cold_chain_flag IS NOT NULL AND cold_chain_flag <> '' ORDER BY 1",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "hide": 0,
+        "label": "Medicine search",
+        "name": "med",
+        "options": [
+          {
+            "selected": true,
+            "text": "",
+            "value": ""
+          }
+        ],
+        "query": "",
+        "skipUrlSync": false,
+        "type": "textbox"
+      }
+    ]
   },
   "time": {
     "from": "2023-01-01T00:00:00.000Z",
@@ -695,5 +915,10 @@
       "5y"
     ]
   },
-  "liveNow": false
+  "timezone": "browser",
+  "title": "Fast vs Slow Movers",
+  "uid": "bi-fast-slow",
+  "version": 6,
+  "weekStart": "",
+  "refresh": "10s"
 }
