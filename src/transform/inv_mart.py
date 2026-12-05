@@ -6,6 +6,12 @@ from sqlalchemy import create_engine, text
 
 from src.transform.dwh import connect, DB_PATH
 
+# Replenishment thresholds (assumptions documented in the report / BI workbook)
+STOCKOUT_COVER_DAYS = 7      # less than 7 days of cover  -> stockout risk
+STOCKOUT_PCT_LIMIT = 10      # >=10% of lot snapshots depleted -> stockout risk
+OVERSTOCK_UTIL_PCT = 85      # bin utilisation above 85% -> overstock
+OVERSTOCK_COVER_DAYS = 75    # more than 60 days of cover -> overstock
+
 DAY_SEL = """
 SELECT f.snapshot_date_key, d.year_month, w.wh_id, w.wh_name,
        w.total_capacity_packs AS capacity,
@@ -18,14 +24,20 @@ JOIN dim_date d ON d.date_key = f.snapshot_date_key
 JOIN dim_inventory_profile p ON p.inv_profile_key = f.inv_profile_key
 GROUP BY ALL"""
 
-MONTH_SEL = """
+MONTH_SEL = f"""
+SELECT t.*,
+       CASE WHEN days_of_cover < {STOCKOUT_COVER_DAYS} OR stockout_pct >= {STOCKOUT_PCT_LIMIT} THEN 'Stockout risk'
+            WHEN utilisation_pct > {OVERSTOCK_UTIL_PCT} OR days_of_cover > {OVERSTOCK_COVER_DAYS} THEN 'Overstock'
+            ELSE 'Healthy' END AS risk_status
+FROM (
 SELECT year_month, wh_id, wh_name, any_value(capacity) AS capacity,
        round(avg(stock_qty)) AS avg_stock, round(avg(shipped_qty)) AS avg_shipped,
        round(100 * avg(stock_qty) / any_value(capacity), 2) AS utilisation_pct,
        round(avg(stock_qty) / nullif(avg(shipped_qty), 0), 1) AS days_of_cover,
        sum(stockout_rows) AS stockout_rows, sum(rows_n) AS rows_n,
        round(100.0 * sum(stockout_rows) / sum(rows_n), 2) AS stockout_pct
-FROM agg_inv_day GROUP BY year_month, wh_id, wh_name"""
+FROM agg_inv_day GROUP BY year_month, wh_id, wh_name
+) t"""
 
 NEAR_SEL = """
 WITH lastsnap AS (
@@ -62,15 +74,28 @@ JOIN dim_carrier c ON c.carrier_key = f.carrier_key
 JOIN dim_date d ON d.date_key = f.dispatch_date_key
 GROUP BY c.carrier_name, d.year_month"""
 
+MFG_SEL = """
+SELECT d.year_month, p.plant_id, count(*) AS batches,
+       sum(f.released_qty) AS released_qty, sum(f.rejected_qty) AS rejected_qty,
+       round(avg(f.yield_pct), 2) AS avg_yield_pct,
+       round(100.0 * avg(f.on_time), 2) AS on_time_pct,
+       round(avg(f.delay_days), 2) AS avg_delay_days,
+       round(sum(f.total_cost_usd) / nullif(sum(f.released_qty), 0), 4) AS cost_per_pack
+FROM fact_manufacturing f
+JOIN dim_plant p ON p.plant_key = f.plant_key
+JOIN dim_date d ON d.date_key = f.actual_completion_date_key
+GROUP BY d.year_month, p.plant_id"""
+
 AGGS = [
     ("agg_inv_day", DAY_SEL),
     ("agg_inv_wh_month", MONTH_SEL),
     ("agg_near_expiry", NEAR_SEL),
     ("agg_fefo", FEFO_SEL),
     ("agg_carrier", CARRIER_SEL),
+    ("agg_mfg", MFG_SEL),
 ]
 MART_TABLES = {"inv_by_warehouse": "agg_inv_wh_month", "near_expiry": "agg_near_expiry",
-               "fefo": "agg_fefo", "carrier_otif": "agg_carrier"}
+               "fefo": "agg_fefo", "carrier_otif": "agg_carrier", "mfg_month": "agg_mfg"}
 
 # (name, base SQL on facts, opt SQL on aggregates)
 INV_QUERIES = [
@@ -95,6 +120,9 @@ INV_QUERIES = [
     ("I5_carrier_otif_freight",
      CARRIER_SEL + " ORDER BY 1, 2",
      "SELECT carrier_name, year_month, lines, otif_pct, freight_per_pack FROM agg_carrier ORDER BY 1, 2"),
+    ("I6_manufacturing_yield_delay",
+     MFG_SEL + " ORDER BY 1, 2",
+     "SELECT year_month, plant_id, batches, released_qty, rejected_qty, avg_yield_pct, on_time_pct, avg_delay_days, cost_per_pack FROM agg_mfg ORDER BY 1, 2"),
 ]
 
 
@@ -120,7 +148,10 @@ def publish_mart():
                    max(loaded_at) AS last_loaded, max(snapshot_date_key) AS max_date_key
             FROM fact_inventory_snapshot
             UNION ALL
-            SELECT 'fact_shipment', count(*), max(loaded_at), max(dispatch_date_key) FROM fact_shipment""").df()
+            SELECT 'fact_shipment', count(*), max(loaded_at), max(dispatch_date_key) FROM fact_shipment
+            UNION ALL
+            SELECT 'fact_manufacturing', count(*), max(loaded_at), max(actual_completion_date_key)
+            FROM fact_manufacturing""").df()
     st["published_at"] = pd.Timestamp.now()
     st.to_sql("refresh_status", eng, schema="mart", if_exists="append", index=False)
     return out

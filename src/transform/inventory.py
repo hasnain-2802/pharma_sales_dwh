@@ -33,6 +33,28 @@ SHIP_MEASURES = {
     "freight_cost_usd": ("freightcostusd", "DOUBLE"),
 }
 
+MFG_MEASURES = {
+    "planned_qty": ("plannedquantitypacks", "BIGINT"),
+    "actual_qty": ("actualquantitypacks", "BIGINT"),
+    "rejected_qty": ("rejectedquantitypacks", "BIGINT"),
+    "released_qty": ("releasedquantitypacks", "BIGINT"),
+    "yield_pct": ("yieldpct", "DOUBLE"),
+    "lead_time_days": ("manufacturingleadtimedays", "INTEGER"),
+    "delay_days": ("delaydays", "INTEGER"),
+    "setup_hours": ("setuphours", "DOUBLE"),
+    "run_hours": ("runhours", "DOUBLE"),
+    "downtime_hours": ("downtimehours", "DOUBLE"),
+    "labor_cost_usd": ("laborcostusd", "DOUBLE"),
+    "material_cost_usd": ("materialcostusd", "DOUBLE"),
+    "overhead_cost_usd": ("overheadcostusd", "DOUBLE"),
+    "total_cost_usd": ("totalmanufacturingcostusd", "DOUBLE"),
+}
+MFG_COLS = ["manufacturingorderid", "productionbatchid", "medicineid", "plantid", "orderdate",
+            "plannedstartdate", "plannedcompletiondate", "actualstartdate", "actualcompletiondate",
+            "batchreleasedate", "expirydate", "demandsignalsource", "manufacturingpriority",
+            "batchstatus", "qualityteststatus", "deviationflag"] + \
+           [v[0] for v in MFG_MEASURES.values()]
+
 INV_COLS = ["inventorysnapshotid", "snapshotdate", "warehouselotid", "inboundshipmentid",
             "productionbatchid", "medicineid", "warehouseid", "storagezoneid", "storagecondition",
             "batchexpirydate", "inventorystatus", "stockoutflag", "nearexpiryflag",
@@ -55,6 +77,8 @@ CREATE SEQUENCE IF NOT EXISTS seq_wh START 1;
 CREATE SEQUENCE IF NOT EXISTS seq_carrier START 1;
 CREATE SEQUENCE IF NOT EXISTS seq_inv_profile START 1;
 CREATE SEQUENCE IF NOT EXISTS seq_ship_profile START 1;
+CREATE SEQUENCE IF NOT EXISTS seq_plant START 1;
+CREATE SEQUENCE IF NOT EXISTS seq_mfg_profile START 1;
 
 CREATE TABLE IF NOT EXISTS dim_warehouse (
     wh_key INTEGER DEFAULT nextval('seq_wh'), wh_id VARCHAR, wh_gln VARCHAR, wh_name VARCHAR,
@@ -73,6 +97,22 @@ CREATE TABLE IF NOT EXISTS dim_shipment_profile (
     transport_mode VARCHAR, shipment_status VARCHAR, cold_chain_required VARCHAR
 );
 
+CREATE TABLE IF NOT EXISTS dim_plant (
+    plant_key INTEGER DEFAULT nextval('seq_plant'), plant_id VARCHAR
+);
+CREATE TABLE IF NOT EXISTS dim_mfg_profile (
+    mfg_profile_key INTEGER DEFAULT nextval('seq_mfg_profile'),
+    batch_status VARCHAR, quality_status VARCHAR, deviation_flag VARCHAR,
+    priority VARCHAR, demand_signal VARCHAR
+);
+CREATE TABLE IF NOT EXISTS fact_manufacturing (
+    manufacturing_order_id VARCHAR, production_batch_id VARCHAR,
+    order_date_key INTEGER, planned_start_date_key INTEGER, planned_completion_date_key INTEGER,
+    actual_completion_date_key INTEGER, release_date_key INTEGER, expiry_date_key INTEGER,
+    plant_key INTEGER, med_key INTEGER, mfg_profile_key INTEGER,
+    {_cols(MFG_MEASURES)},
+    on_time INTEGER, batch_id VARCHAR, loaded_at TIMESTAMP DEFAULT now()
+);
 CREATE TABLE IF NOT EXISTS fact_inventory_snapshot (
     inventory_snapshot_id VARCHAR,
     snapshot_date_key INTEGER, expiry_date_key INTEGER,
@@ -92,6 +132,10 @@ CREATE TABLE IF NOT EXISTS fact_shipment (
     batch_id VARCHAR, loaded_at TIMESTAMP DEFAULT now()
 );
 
+INSERT INTO dim_plant (plant_key, plant_id)
+SELECT -1, 'UNKNOWN' WHERE NOT EXISTS (SELECT 1 FROM dim_plant WHERE plant_key = -1);
+INSERT INTO dim_mfg_profile (mfg_profile_key, batch_status)
+SELECT -1, 'Unknown' WHERE NOT EXISTS (SELECT 1 FROM dim_mfg_profile WHERE mfg_profile_key = -1);
 INSERT INTO dim_warehouse (wh_key, wh_id, wh_name)
 SELECT -1, 'UNKNOWN', 'Unknown' WHERE NOT EXISTS (SELECT 1 FROM dim_warehouse WHERE wh_key = -1);
 INSERT INTO dim_carrier (carrier_key, carrier_id, carrier_name)
@@ -131,6 +175,7 @@ def extract_inventory():
         return {
             "inv": _extract(con, "inv", "stg.warehouse_data", INV_COLS),
             "ship": _extract(con, "ship", "stg.manufacturer_delivery_data", SHIP_COLS),
+            "mfg": _extract(con, "mfg", "stg.manufacturing_data", MFG_COLS),
         }
 
 
@@ -176,9 +221,47 @@ def _views(con):
     """)
 
 
+def _mfg_view(con):
+    mm = ",\n".join(f"{conv(s, t)} AS {k}" for k, (s, t) in MFG_MEASURES.items())
+    con.execute(f"""
+    CREATE OR REPLACE TEMP VIEW v_mfg AS
+    SELECT manufacturingorderid AS manufacturing_order_id, productionbatchid AS production_batch_id,
+           medicineid AS med_id, {u('plantid', 'UNKNOWN')} AS plant_id,
+           TRY_CAST(orderdate AS DATE) AS order_date,
+           TRY_CAST(plannedstartdate AS DATE) AS planned_start,
+           TRY_CAST(plannedcompletiondate AS DATE) AS planned_end,
+           TRY_CAST(actualcompletiondate AS DATE) AS actual_end,
+           TRY_CAST(batchreleasedate AS DATE) AS release_date,
+           TRY_CAST(expirydate AS DATE) AS expiry_date,
+           {u('batchstatus')} AS batch_status, {u('qualityteststatus')} AS quality_status,
+           {u('deviationflag')} AS deviation_flag, {u('manufacturingpriority')} AS priority,
+           {u('demandsignalsource')} AS demand_signal,
+           CASE WHEN TRY_CAST(actualcompletiondate AS DATE) <= TRY_CAST(plannedcompletiondate AS DATE)
+                THEN 1 ELSE 0 END AS on_time,
+           {mm}, _batch_id AS batch_id
+    FROM raw_mfg
+    WHERE manufacturingorderid IS NOT NULL
+    QUALIFY row_number() OVER (PARTITION BY manufacturingorderid ORDER BY _batch_id) = 1
+    """)
+
+
 def load_inventory_dims():
     with connect() as con:
         _views(con)
+        _mfg_view(con)
+        con.execute("""
+        INSERT INTO dim_plant (plant_id)
+        SELECT DISTINCT plant_id FROM v_mfg v
+        WHERE NOT EXISTS (SELECT 1 FROM dim_plant d WHERE d.plant_id = v.plant_id)
+        """)
+        con.execute("""
+        INSERT INTO dim_mfg_profile (batch_status, quality_status, deviation_flag, priority, demand_signal)
+        SELECT DISTINCT batch_status, quality_status, deviation_flag, priority, demand_signal
+        FROM v_mfg v WHERE NOT EXISTS (SELECT 1 FROM dim_mfg_profile d
+            WHERE d.batch_status = v.batch_status AND d.quality_status = v.quality_status
+              AND d.deviation_flag = v.deviation_flag AND d.priority = v.priority
+              AND d.demand_signal = v.demand_signal)
+        """)
         con.execute("""
         UPDATE dim_warehouse d SET city = s.city, state = s.state
         FROM (SELECT destinationwarehouseid AS wh_id, mode(destinationcity) AS city,
@@ -270,9 +353,37 @@ def load_fact_shipment():
         return con.execute("SELECT count(*) FROM fact_shipment").fetchone()[0]
 
 
+def load_fact_manufacturing():
+    with connect() as con:
+        _mfg_view(con)
+        mc = ", ".join(MFG_MEASURES)
+        mv = ", ".join(f"v.{c}" for c in MFG_MEASURES)
+        con.execute(f"""
+        INSERT INTO fact_manufacturing
+            (manufacturing_order_id, production_batch_id, order_date_key, planned_start_date_key,
+             planned_completion_date_key, actual_completion_date_key, release_date_key,
+             expiry_date_key, plant_key, med_key, mfg_profile_key, {mc}, on_time, batch_id)
+        SELECT v.manufacturing_order_id, v.production_batch_id, {dk('v.order_date')},
+               {dk('v.planned_start')}, {dk('v.planned_end')}, {dk('v.actual_end')},
+               {dk('v.release_date')}, {dk('v.expiry_date')},
+               COALESCE(pl.plant_key, -1), COALESCE(m.med_key, mc.med_key, -1),
+               COALESCE(mp.mfg_profile_key, -1), {mv}, v.on_time, v.batch_id
+        FROM v_mfg v
+        ASOF LEFT JOIN dim_medicine m ON m.med_id = v.med_id AND v.order_date >= m.eff_from
+        LEFT JOIN dim_medicine mc ON mc.med_id = v.med_id AND mc.is_current
+        LEFT JOIN dim_plant pl ON pl.plant_id = v.plant_id
+        LEFT JOIN dim_mfg_profile mp ON mp.batch_status = v.batch_status
+             AND mp.quality_status = v.quality_status AND mp.deviation_flag = v.deviation_flag
+             AND mp.priority = v.priority AND mp.demand_signal = v.demand_signal
+        WHERE NOT EXISTS (SELECT 1 FROM fact_manufacturing f
+                          WHERE f.manufacturing_order_id = v.manufacturing_order_id)
+        """)
+        return con.execute("SELECT count(*) FROM fact_manufacturing").fetchone()[0]
+
+
 def commit_inventory_batches():
     with connect() as con:
-        for src in ["inv", "ship"]:
+        for src in ["inv", "ship", "mfg"]:
             con.execute(f"""INSERT INTO etl_loaded_batches (source, batch_id)
                             SELECT DISTINCT '{src}', _batch_id FROM raw_{src}""")
     return "batches committed"
@@ -302,6 +413,10 @@ def validate_inventory():
             "dim_shipment_profile": q("SELECT count(*) FROM dim_shipment_profile"),
             "fact_inventory_snapshot": q("SELECT count(*) FROM fact_inventory_snapshot"),
             "fact_shipment": q("SELECT count(*) FROM fact_shipment"),
+            "dim_plant": q("SELECT count(*) FROM dim_plant"),
+            "fact_manufacturing": q("SELECT count(*) FROM fact_manufacturing"),
+            "mfg_dupes": q("SELECT count(*) - count(DISTINCT manufacturing_order_id) FROM fact_manufacturing"),
+            "mfg_unknown_med": q("SELECT count(*) FROM fact_manufacturing WHERE med_key = -1"),
             "inv_dupes": q("SELECT count(*) - count(DISTINCT inventory_snapshot_id) FROM fact_inventory_snapshot"),
             "ship_dupes": q("SELECT count(*) - count(DISTINCT shipment_id || '-' || shipment_line_no) FROM fact_shipment"),
             "inv_unknown_wh": q("SELECT count(*) FROM fact_inventory_snapshot WHERE wh_key = -1"),
@@ -310,6 +425,6 @@ def validate_inventory():
             "ship_unknown_carrier": q("SELECT count(*) FROM fact_shipment WHERE carrier_key = -1"),
         }
         print(out)
-        if out["inv_dupes"] or out["ship_dupes"]:
+        if out["inv_dupes"] or out["ship_dupes"] or out["mfg_dupes"]:
             raise ValueError(f"duplicate keys in facts: {out}")
         return out

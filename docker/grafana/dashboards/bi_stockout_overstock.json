@@ -1,210 +1,596 @@
 {
+  "id": null,
   "uid": "bi-stockout-overstock",
   "title": "Stockout vs Overstock Monitoring",
-  "description": "Warehouse capacity utilization, days of stock cover, and stockout incidence across regional hubs",
+  "description": "Decision: Which warehouse needs replenishment, and which is over-filled?",
   "tags": [
+    "pharma",
+    "bi",
     "phase2",
     "inventory",
     "stockout",
-    "bi"
+    "overstock"
   ],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 14,
   "refresh": "10s",
   "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "style": "dark",
+  "liveNow": false,
+  "weekStart": "",
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "links": [
+    {
+      "title": "Commercial BI",
+      "type": "dashboards",
+      "tags": [
+        "bi"
+      ],
+      "asDropdown": true,
+      "includeVars": false,
+      "keepTime": true,
+      "icon": "dashboard"
+    },
+    {
+      "title": "Pipeline & Ops",
+      "type": "dashboards",
+      "tags": [
+        "operations"
+      ],
+      "asDropdown": true,
+      "includeVars": false,
+      "keepTime": true,
+      "icon": "bolt"
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "warehouse",
+        "label": "Warehouse",
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "Staging-Postgres"
+        },
+        "query": "SELECT DISTINCT wh_name FROM mart.inv_by_warehouse ORDER BY 1",
+        "multi": false,
+        "includeAll": true,
+        "allValue": "ALL",
+        "current": {
+          "text": "All",
+          "value": "ALL"
+        },
+        "refresh": 1,
+        "sort": 1
+      },
+      {
+        "name": "year",
+        "label": "Year",
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "Staging-Postgres"
+        },
+        "query": "SELECT DISTINCT left(year_month,4) FROM mart.inv_by_warehouse WHERE year_month ~ '^[0-9]{4}-[0-9]{2}$' ORDER BY 1",
+        "multi": false,
+        "includeAll": true,
+        "allValue": "ALL",
+        "current": {
+          "text": "All",
+          "value": "ALL"
+        },
+        "refresh": 1,
+        "sort": 1
+      }
+    ]
+  },
   "panels": [
     {
-      "id": 1,
-      "type": "text",
-      "title": "",
+      "id": 900,
+      "type": "stat",
+      "title": "REFRESHES SINCE BASELINE",
+      "description": "How many times the inventory data mart has been refreshed with new data since the first (baseline) load. 0 = baseline only; 2 = both demo refreshes are done.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
       "gridPos": {
-        "h": 2,
-        "w": 24,
+        "h": 3,
+        "w": 6,
         "x": 0,
         "y": 0
       },
-      "options": {
-        "mode": "html",
-        "content": "\n<div style=\"display: flex; justify-content: space-between; align-items: center; background: linear-gradient(90deg, #181B1F 0%, #1e2228 100%); padding: 10px 18px; border-radius: 6px; border-left: 4px solid #3274D9; margin-bottom: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.3);\">\n  <div>\n    <div style=\"font-size: 16px; font-weight: 600; color: #FFFFFF; letter-spacing: 0.3px;\">Warehouse Stockout vs Overstock Monitoring Cockpit</div>\n    <div style=\"font-size: 12px; color: #8E8E93; margin-top: 2px;\"><b>Primary Decision:</b> Identify capacity strain and stock depletion risks across regional hubs &nbsp;|&nbsp; <b>Audience:</b> Supply Chain VP, Inventory Planners & Logistics Operations &nbsp;|&nbsp; <b>Auto-Refresh:</b> 10s</div>\n  </div>\n  <div style=\"display: flex; gap: 8px;\">\n    <a href=\"/d/bi-stockout-overstock/stockout-vs-overstock\" style=\"background: #22262E; color: #61AFFE; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3274D9;\">\ud83d\udce6 Stockout / Overstock</a>\n    <a href=\"/d/bi-near-expiry/near-expiry-risk-matrix\" style=\"background: #22262E; color: #FADE2A; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #EAB839;\">\u26a0\ufe0f Expiry Matrix</a>\n    <a href=\"/d/bi-fefo-compliance/fefo-compliance-score\" style=\"background: #22262E; color: #49DA9A; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #299C46;\">\ud83c\udfaf FEFO Score</a>\n    <a href=\"/d/bi-channel-margin/channel-revenue-and-margin\" style=\"background: #22262E; color: #B3BAC5; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3A3F4B;\">\ud83d\udcca Phase 1 BI</a>\n    <a href=\"/d/storage-staging/storage-and-staging-health\" style=\"background: #22262E; color: #B3BAC5; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3A3F4B;\">\ud83d\uddc4\ufe0f Storage DE</a>\n  </div>\n</div>\n"
+      "targets": [
+        {
+          "rawSql": "SELECT GREATEST(COUNT(DISTINCT published_at) - 1, 0)::int AS \"value\" FROM mart.refresh_status",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#CBD5E1"
+          },
+          "displayName": "REFRESHES SINCE BASELINE",
+          "unit": "short"
+        }
       },
-      "transparent": true
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "textMode": "value",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "titleSize": 15,
+          "valueSize": 26
+        }
+      }
+    },
+    {
+      "id": 901,
+      "type": "stat",
+      "title": "LAST REFRESHED",
+      "description": "How long ago the inventory data mart was last updated with new data.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 6,
+        "y": 0
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT (EXTRACT(EPOCH FROM MAX(published_at)) * 1000)::bigint AS \"value\" FROM mart.refresh_status",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#CBD5E1"
+          },
+          "displayName": "LAST REFRESHED",
+          "unit": "dateTimeFromNow"
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "textMode": "value",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "titleSize": 15,
+          "valueSize": 26
+        }
+      }
+    },
+    {
+      "id": 902,
+      "type": "stat",
+      "title": "INVENTORY SNAPSHOTS LOADED",
+      "description": "Number of daily lot snapshots now in the data mart. The figure in brackets is how many the latest refresh added.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "rawSql": "WITH r AS (SELECT row_count, ROW_NUMBER() OVER (ORDER BY published_at DESC) AS rn FROM mart.refresh_status WHERE table_name = 'fact_inventory_snapshot') SELECT to_char(MAX(row_count) FILTER (WHERE rn = 1), 'FM999,999,999') || '  (+' || to_char(COALESCE(MAX(row_count) FILTER (WHERE rn = 1) - MAX(row_count) FILTER (WHERE rn = 2), 0), 'FM999,999,999') || ')' AS \"value\" FROM r",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#CBD5E1"
+          },
+          "displayName": "INVENTORY SNAPSHOTS LOADED"
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "textMode": "value",
+        "wideLayout": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "text": {
+          "titleSize": 15,
+          "valueSize": 24
+        }
+      }
+    },
+    {
+      "id": 903,
+      "type": "stat",
+      "title": "SHIPMENT LINES LOADED",
+      "description": "Number of inbound shipment lines now in the data mart. The figure in brackets is how many the latest refresh added.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "targets": [
+        {
+          "rawSql": "WITH r AS (SELECT row_count, ROW_NUMBER() OVER (ORDER BY published_at DESC) AS rn FROM mart.refresh_status WHERE table_name = 'fact_shipment') SELECT to_char(MAX(row_count) FILTER (WHERE rn = 1), 'FM999,999,999') || '  (+' || to_char(COALESCE(MAX(row_count) FILTER (WHERE rn = 1) - MAX(row_count) FILTER (WHERE rn = 2), 0), 'FM999,999,999') || ')' AS \"value\" FROM r",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#CBD5E1"
+          },
+          "displayName": "SHIPMENT LINES LOADED"
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "textMode": "value",
+        "wideLayout": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "text": {
+          "titleSize": 15,
+          "valueSize": 24
+        }
+      }
     },
     {
       "id": 2,
       "type": "stat",
-      "title": "Latest Month Monitored",
+      "title": "STOCKOUT-RISK WAREHOUSES",
+      "description": "How many warehouses are in 'Stockout risk' each month (less than 7 days of cover, or 10% or more of lot snapshots depleted). The number shown is the latest month. Data: mart.inv_by_warehouse.",
       "datasource": {
         "type": "postgres",
         "uid": "Staging-Postgres"
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 6,
         "x": 0,
-        "y": 2
+        "y": 3
       },
       "targets": [
         {
-          "format": "table",
-          "rawSql": "SELECT max(year_month) AS \"Latest Month\" FROM mart.inv_by_warehouse",
-          "refId": "A"
-        }
-      ],
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto"
-      }
-    },
-    {
-      "id": 3,
-      "type": "stat",
-      "title": "Average Network Utilization",
-      "description": "Safe operating band: 60% - 90%",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 6,
-        "y": 2
-      },
-      "targets": [
-        {
-          "format": "table",
-          "rawSql": "SELECT round(avg(utilisation_pct), 1) AS \"Avg Util %\" FROM mart.inv_by_warehouse WHERE year_month = (SELECT max(year_month) FROM mart.inv_by_warehouse)",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "#EAB839",
-                "value": 60
-              },
-              {
-                "color": "#F2495C",
-                "value": 90
-              }
-            ]
-          }
-        }
-      },
-      "options": {
-        "colorMode": "background",
-        "graphMode": "none"
-      }
-    },
-    {
-      "id": 4,
-      "type": "stat",
-      "title": "Average Days of Stock Cover",
-      "description": "Healthy inventory cover buffer",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 12,
-        "y": 2
-      },
-      "targets": [
-        {
-          "format": "table",
-          "rawSql": "SELECT round(avg(days_of_cover), 1) AS \"Avg Days Cover\" FROM mart.inv_by_warehouse WHERE year_month = (SELECT max(year_month) FROM mart.inv_by_warehouse)",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "d",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "#F2495C",
-                "value": null
-              },
-              {
-                "color": "#EAB839",
-                "value": 7
-              },
-              {
-                "color": "green",
-                "value": 14
-              }
-            ]
-          }
-        }
-      },
-      "options": {
-        "colorMode": "background",
-        "graphMode": "none"
-      }
-    },
-    {
-      "id": 5,
-      "type": "stat",
-      "title": "Total Stockout Incidents",
-      "description": "Closing quantity = 0 occurrences in latest month",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 18,
-        "y": 2
-      },
-      "targets": [
-        {
-          "format": "table",
-          "rawSql": "SELECT sum(stockout_rows) AS \"Stockout Rows\" FROM mart.inv_by_warehouse WHERE year_month = (SELECT max(year_month) FROM mart.inv_by_warehouse)",
+          "rawSql": "SELECT (year_month || '-01')::date AS time, COUNT(*) FILTER (WHERE risk_status = 'Stockout risk')::float AS \"value\" FROM mart.inv_by_warehouse WHERE ('${warehouse:raw}' = 'ALL' OR wh_name = '${warehouse:raw}') AND ('${year:raw}' = 'ALL' OR left(year_month,4) = '${year:raw}') AND year_month ~ '^[0-9]{4}-[0-9]{2}$' GROUP BY 1 ORDER BY 1",
+          "format": "time_series",
           "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "short",
+          "displayName": "Warehouses that may run out (line = by month)",
+          "color": {
+            "mode": "thresholds"
+          },
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "#6EE7B7",
                 "value": null
               },
               {
-                "color": "#F2495C",
+                "color": "#FCD34D",
                 "value": 1
+              },
+              {
+                "color": "#FCA5A5",
+                "value": 3
               }
             ]
-          }
+          },
+          "decimals": 0
         }
       },
       "options": {
-        "colorMode": "background",
-        "graphMode": "none"
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "titleSize": 12,
+          "valueSize": 52
+        }
       }
     },
     {
-      "id": 6,
+      "id": 3,
+      "type": "stat",
+      "title": "OVERSTOCKED WAREHOUSES",
+      "description": "How many warehouses are in 'Overstock' each month (bins more than 85% full, or more than 75 days of cover). The number shown is the latest month. Data: mart.inv_by_warehouse.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 6,
+        "y": 3
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT (year_month || '-01')::date AS time, COUNT(*) FILTER (WHERE risk_status = 'Overstock')::float AS \"value\" FROM mart.inv_by_warehouse WHERE ('${warehouse:raw}' = 'ALL' OR wh_name = '${warehouse:raw}') AND ('${year:raw}' = 'ALL' OR left(year_month,4) = '${year:raw}') AND year_month ~ '^[0-9]{4}-[0-9]{2}$' GROUP BY 1 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "displayName": "Warehouses holding too much (line = by month)",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#6EE7B7",
+                "value": null
+              },
+              {
+                "color": "#FCD34D",
+                "value": 1
+              },
+              {
+                "color": "#FDBA74",
+                "value": 3
+              }
+            ]
+          },
+          "decimals": 0
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "titleSize": 12,
+          "valueSize": 52
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "AVG DAYS OF COVER",
+      "description": "Average number of days the current stock would last at the recent shipping rate, across the warehouses selected. Healthy range is 7 to 75 days. Data: mart.inv_by_warehouse.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 12,
+        "y": 3
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT (year_month || '-01')::date AS time, round(AVG(days_of_cover)::numeric, 1)::float AS \"value\" FROM mart.inv_by_warehouse WHERE ('${warehouse:raw}' = 'ALL' OR wh_name = '${warehouse:raw}') AND ('${year:raw}' = 'ALL' OR left(year_month,4) = '${year:raw}') AND year_month ~ '^[0-9]{4}-[0-9]{2}$' GROUP BY 1 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "displayName": "Days the stock would last (line = by month)",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#FCA5A5",
+                "value": null
+              },
+              {
+                "color": "#6EE7B7",
+                "value": 7
+              },
+              {
+                "color": "#FDBA74",
+                "value": 75
+              }
+            ]
+          },
+          "decimals": 1
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "titleSize": 12,
+          "valueSize": 52
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "STOCKOUT RATE %",
+      "description": "Share of lot snapshots that were depleted (stock reached zero) in the month. The number shown is the latest month. Data: mart.inv_by_warehouse.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 18,
+        "y": 3
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT (year_month || '-01')::date AS time, round((100.0 * SUM(stockout_rows) / NULLIF(SUM(rows_n), 0))::numeric, 2)::float AS \"value\" FROM mart.inv_by_warehouse WHERE ('${warehouse:raw}' = 'ALL' OR wh_name = '${warehouse:raw}') AND ('${year:raw}' = 'ALL' OR left(year_month,4) = '${year:raw}') AND year_month ~ '^[0-9]{4}-[0-9]{2}$' GROUP BY 1 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "displayName": "Lots that ran out of stock (line = by month)",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#6EE7B7",
+                "value": null
+              },
+              {
+                "color": "#FCD34D",
+                "value": 5
+              },
+              {
+                "color": "#FCA5A5",
+                "value": 10
+              }
+            ]
+          },
+          "decimals": 1
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "titleSize": 12,
+          "valueSize": 52
+        }
+      }
+    },
+    {
+      "id": 10,
       "type": "bargauge",
-      "title": "Warehouse Capacity Utilisation % (Current Month)",
-      "description": "Operating capacity saturation: Warning at 60%, Critical at 90%",
+      "title": "WAREHOUSE CAPACITY UTILISATION % (LATEST MONTH)",
+      "description": "How full each warehouse's bins are in the latest month of the selection. Below 40% is under-used (blue), 40-85% is healthy (green), above 85% is overstock (orange). Data: mart.inv_by_warehouse.",
       "datasource": {
         "type": "postgres",
         "uid": "Staging-Postgres"
@@ -213,49 +599,72 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 6
+        "y": 8
       },
       "targets": [
         {
+          "rawSql": "SELECT wh_name AS \"Warehouse\", round(utilisation_pct::numeric, 1)::float AS \"Utilisation %\" FROM mart.inv_by_warehouse WHERE ('${warehouse:raw}' = 'ALL' OR wh_name = '${warehouse:raw}') AND year_month = (SELECT max(year_month) FROM mart.inv_by_warehouse WHERE ('${year:raw}' = 'ALL' OR left(year_month,4) = '${year:raw}') AND year_month ~ '^[0-9]{4}-[0-9]{2}$') ORDER BY 2 DESC",
           "format": "table",
-          "rawSql": "SELECT wh_name, utilisation_pct FROM mart.inv_by_warehouse WHERE year_month = (SELECT max(year_month) FROM mart.inv_by_warehouse) ORDER BY utilisation_pct DESC",
           "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percent",
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
           "min": 0,
-          "max": 100,
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "#7DD3FC",
                 "value": null
               },
               {
-                "color": "#EAB839",
-                "value": 60
+                "color": "#6EE7B7",
+                "value": 40
               },
               {
-                "color": "#F2495C",
-                "value": 90
+                "color": "#FDBA74",
+                "value": 85
               }
             ]
-          }
-        }
+          },
+          "unit": "percent",
+          "max": 100
+        },
+        "overrides": []
       },
       "options": {
+        "displayMode": "gradient",
+        "maxVizHeight": 300,
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "namePlacement": "auto",
         "orientation": "horizontal",
-        "displayMode": "gradient"
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": true
+        },
+        "showUnfilled": true,
+        "sizing": "auto",
+        "text": {
+          "titleSize": 17,
+          "valueSize": 20
+        },
+        "valueMode": "color"
       }
     },
     {
-      "id": 7,
+      "id": 11,
       "type": "bargauge",
-      "title": "Days of Inventory Cover (Current Month)",
-      "description": "Risk of stockout if < 7 days, Overstock risk if > 90 days",
+      "title": "DAYS OF INVENTORY COVER (LATEST MONTH)",
+      "description": "How many days each warehouse's stock would last at the recent shipping rate. Under 7 days is a stockout risk (red), 7-75 is healthy (green), above 75 is excess (orange). Data: mart.inv_by_warehouse.",
       "datasource": {
         "type": "postgres",
         "uid": "Staging-Postgres"
@@ -264,52 +673,214 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 6
+        "y": 8
       },
       "targets": [
         {
+          "rawSql": "SELECT wh_name AS \"Warehouse\", round(days_of_cover::numeric, 1)::float AS \"Days of cover\" FROM mart.inv_by_warehouse WHERE ('${warehouse:raw}' = 'ALL' OR wh_name = '${warehouse:raw}') AND year_month = (SELECT max(year_month) FROM mart.inv_by_warehouse WHERE ('${year:raw}' = 'ALL' OR left(year_month,4) = '${year:raw}') AND year_month ~ '^[0-9]{4}-[0-9]{2}$') ORDER BY 2 ASC",
           "format": "table",
-          "rawSql": "SELECT wh_name, days_of_cover FROM mart.inv_by_warehouse WHERE year_month = (SELECT max(year_month) FROM mart.inv_by_warehouse) ORDER BY days_of_cover ASC",
           "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "d",
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
           "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "#F2495C",
+                "color": "#FCA5A5",
                 "value": null
               },
               {
-                "color": "#EAB839",
+                "color": "#6EE7B7",
                 "value": 7
               },
               {
-                "color": "green",
-                "value": 14
-              },
-              {
-                "color": "#EAB839",
-                "value": 90
+                "color": "#FDBA74",
+                "value": 75
               }
             ]
-          }
-        }
+          },
+          "unit": "short"
+        },
+        "overrides": []
       },
       "options": {
+        "displayMode": "gradient",
+        "maxVizHeight": 300,
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "namePlacement": "auto",
         "orientation": "horizontal",
-        "displayMode": "gradient"
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": true
+        },
+        "showUnfilled": true,
+        "sizing": "auto",
+        "text": {
+          "titleSize": 17,
+          "valueSize": 20
+        },
+        "valueMode": "color"
       }
     },
     {
-      "id": 8,
+      "id": 12,
       "type": "timeseries",
-      "title": "Warehouse Stockout Rate Trend (% of Lot Snapshots Depleted)",
-      "description": "Tracking stockout risk over time per distribution center",
+      "title": "STOCKOUT RATE TREND BY WAREHOUSE",
+      "description": "Monthly percentage of lot snapshots that were depleted, per warehouse. Rising lines mean replenishment is falling behind. Data: mart.inv_by_warehouse.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT (year_month || '-01')::date AS time, wh_name AS metric, round((100.0 * SUM(stockout_rows) / NULLIF(SUM(rows_n), 0))::numeric, 2)::float AS \"Stockout %\" FROM mart.inv_by_warehouse WHERE ('${warehouse:raw}' = 'ALL' OR wh_name = '${warehouse:raw}') AND ('${year:raw}' = 'ALL' OR left(year_month,4) = '${year:raw}') AND year_month ~ '^[0-9]{4}-[0-9]{2}$' GROUP BY 1, 2 ORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 3,
+            "fillOpacity": 18,
+            "showPoints": "never",
+            "spanNulls": true,
+            "gradientMode": "opacity",
+            "lineInterpolation": "smooth"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Northeast Distribution Center"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#7DD3FC"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Midwest Distribution Center"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#6EE7B7"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Southern Distribution Center"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FCD34D"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Western Distribution Center"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#C4B5FD"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Southeast Distribution Center"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FDBA74"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "New England Cold Chain Hub"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F9A8D4"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 20,
+      "type": "table",
+      "title": "WAREHOUSE REPLENISHMENT STATUS (LATEST MONTH)",
+      "description": "Red = Stockout risk (replenish now), orange = Overstock (hold orders or transfer), green = Healthy. Rules: stockout risk if cover is under 7 days or 10% or more of snapshots are depleted; overstock if utilisation is above 85% or cover above 75 days.",
       "datasource": {
         "type": "postgres",
         "uid": "Staging-Postgres"
@@ -318,78 +889,189 @@
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 14
+        "y": 24
       },
       "targets": [
         {
+          "rawSql": "SELECT wh_name AS \"Warehouse\", year_month AS \"Month\", round(utilisation_pct::numeric, 1)::float AS \"Utilisation %\", round(days_of_cover::numeric, 1)::float AS \"Days of cover\", round(stockout_pct::numeric, 2)::float AS \"Stockout %\", risk_status AS \"Status\" FROM mart.inv_by_warehouse WHERE ('${warehouse:raw}' = 'ALL' OR wh_name = '${warehouse:raw}') AND year_month = (SELECT max(year_month) FROM mart.inv_by_warehouse WHERE ('${year:raw}' = 'ALL' OR left(year_month,4) = '${year:raw}') AND year_month ~ '^[0-9]{4}-[0-9]{2}$') ORDER BY CASE risk_status WHEN 'Stockout risk' THEN 1 WHEN 'Overstock' THEN 2 ELSE 3 END, 1",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Utilisation %"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Stockout %"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Stockout risk": {
+                        "color": "#FCA5A5",
+                        "index": 0,
+                        "text": "Stockout risk"
+                      },
+                      "Overstock": {
+                        "color": "#FDBA74",
+                        "index": 1,
+                        "text": "Overstock"
+                      },
+                      "Healthy": {
+                        "color": "#6EE7B7",
+                        "index": 2,
+                        "text": "Healthy"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "id": 21,
+      "type": "timeseries",
+      "title": "REPLENISHMENT SUPPLY: MANUFACTURING YIELD % BY PLANT",
+      "description": "Average batch yield per plant and month. Low yield means fewer packs released to replenish warehouses. The Warehouse filter does not apply here. Data: mart.mfg_month.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT (year_month || '-01')::date AS time, plant_id AS metric, avg_yield_pct AS \"Yield %\" FROM mart.mfg_month WHERE ('${year:raw}' = 'ALL' OR left(year_month,4) = '${year:raw}') AND year_month ~ '^[0-9]{4}-[0-9]{2}$' ORDER BY 1",
           "format": "time_series",
-          "rawSql": "SELECT (year_month || '-01')::timestamp AS time, wh_name AS metric, stockout_pct FROM mart.inv_by_warehouse ORDER BY 1",
           "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "percent",
+          "color": {
+            "mode": "palette-classic"
+          },
           "custom": {
             "drawStyle": "line",
+            "lineWidth": 3,
+            "fillOpacity": 18,
+            "showPoints": "never",
+            "spanNulls": true,
+            "gradientMode": "opacity",
             "lineInterpolation": "smooth"
           }
-        }
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right",
-          "calcs": [
-            "lastNotNull",
-            "mean"
-          ]
-        }
-      }
-    },
-    {
-      "id": 99,
-      "type": "timeseries",
-      "title": "Pipeline Live Refresh Verification (mart.refresh_status)",
-      "description": "Demonstrates real-time row count progression across Airflow refresh cycles",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "gridPos": {
-        "h": 7,
-        "w": 24,
-        "x": 0,
-        "y": 22
-      },
-      "targets": [
-        {
-          "format": "time_series",
-          "rawSql": "SELECT published_at AS time, table_name AS metric, row_count FROM mart.refresh_status ORDER BY 1",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "stepAfter",
-            "showPoints": "always",
-            "pointSize": 6
-          },
-          "unit": "short"
         },
         "overrides": []
       },
       "options": {
         "legend": {
-          "displayMode": "table",
+          "displayMode": "list",
           "placement": "bottom",
-          "calcs": [
-            "lastNotNull"
-          ]
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
         }
       }
     }
-  ]
+  ],
+  "time": {
+    "from": "2023-01-01T00:00:00.000Z",
+    "to": "2027-03-31T23:59:59.000Z"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m",
+      "5m"
+    ],
+    "time_options": [
+      "5m",
+      "15m",
+      "1h",
+      "6h",
+      "12h",
+      "24h",
+      "2d",
+      "7d",
+      "30d",
+      "90d",
+      "1y",
+      "3y",
+      "5y"
+    ]
+  }
 }

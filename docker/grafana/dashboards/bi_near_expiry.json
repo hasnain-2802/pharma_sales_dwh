@@ -1,184 +1,786 @@
 {
+  "id": null,
   "uid": "bi-near-expiry",
   "title": "Near-Expiry Risk Matrix",
-  "description": "Monitor capital at risk from medicines nearing expiration within 0-30, 31-60, and 61-90 day windows",
+  "description": "Decision: Which stock must be moved, sold or written off first?",
   "tags": [
+    "pharma",
+    "bi",
     "phase2",
     "inventory",
     "near-expiry",
-    "risk",
-    "bi"
+    "expiry"
   ],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 14,
   "refresh": "10s",
   "editable": true,
-  "panels": [
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "style": "dark",
+  "liveNow": false,
+  "weekStart": "",
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "links": [
     {
-      "id": 1,
-      "type": "text",
-      "title": "",
-      "gridPos": {
-        "h": 2,
-        "w": 24,
-        "x": 0,
-        "y": 0
-      },
-      "options": {
-        "mode": "html",
-        "content": "\n<div style=\"display: flex; justify-content: space-between; align-items: center; background: linear-gradient(90deg, #181B1F 0%, #1e2228 100%); padding: 10px 18px; border-radius: 6px; border-left: 4px solid #3274D9; margin-bottom: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.3);\">\n  <div>\n    <div style=\"font-size: 16px; font-weight: 600; color: #FFFFFF; letter-spacing: 0.3px;\">Near-Expiry Risk Matrix & Capital Exposure</div>\n    <div style=\"font-size: 12px; color: #8E8E93; margin-top: 2px;\"><b>Primary Decision:</b> Prioritize inventory liquidation or inter-hub transfers before expiration write-offs occur &nbsp;|&nbsp; <b>Audience:</b> Cold Chain Quality Assurance & Financial Controller &nbsp;|&nbsp; <b>Auto-Refresh:</b> 10s</div>\n  </div>\n  <div style=\"display: flex; gap: 8px;\">\n    <a href=\"/d/bi-stockout-overstock/stockout-vs-overstock\" style=\"background: #22262E; color: #61AFFE; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3274D9;\">\ud83d\udce6 Stockout / Overstock</a>\n    <a href=\"/d/bi-near-expiry/near-expiry-risk-matrix\" style=\"background: #22262E; color: #FADE2A; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #EAB839;\">\u26a0\ufe0f Expiry Matrix</a>\n    <a href=\"/d/bi-fefo-compliance/fefo-compliance-score\" style=\"background: #22262E; color: #49DA9A; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #299C46;\">\ud83c\udfaf FEFO Score</a>\n    <a href=\"/d/bi-channel-margin/channel-revenue-and-margin\" style=\"background: #22262E; color: #B3BAC5; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3A3F4B;\">\ud83d\udcca Phase 1 BI</a>\n    <a href=\"/d/storage-staging/storage-and-staging-health\" style=\"background: #22262E; color: #B3BAC5; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 500; border: 1px solid #3A3F4B;\">\ud83d\uddc4\ufe0f Storage DE</a>\n  </div>\n</div>\n"
-      },
-      "transparent": true
+      "title": "Commercial BI",
+      "type": "dashboards",
+      "tags": [
+        "bi"
+      ],
+      "asDropdown": true,
+      "includeVars": false,
+      "keepTime": true,
+      "icon": "dashboard"
     },
     {
-      "id": 2,
+      "title": "Pipeline & Ops",
+      "type": "dashboards",
+      "tags": [
+        "operations"
+      ],
+      "asDropdown": true,
+      "includeVars": false,
+      "keepTime": true,
+      "icon": "bolt"
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "warehouse",
+        "label": "Warehouse",
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "Staging-Postgres"
+        },
+        "query": "SELECT DISTINCT wh_name FROM mart.near_expiry ORDER BY 1",
+        "multi": false,
+        "includeAll": true,
+        "allValue": "ALL",
+        "current": {
+          "text": "All",
+          "value": "ALL"
+        },
+        "refresh": 1,
+        "sort": 1
+      },
+      {
+        "name": "bucket",
+        "label": "Expiry window",
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "Staging-Postgres"
+        },
+        "query": "SELECT bucket FROM (SELECT DISTINCT bucket FROM mart.near_expiry) t ORDER BY CASE bucket WHEN 'Expired' THEN 1 WHEN '0-30' THEN 2 WHEN '31-60' THEN 3 ELSE 4 END",
+        "multi": false,
+        "includeAll": true,
+        "allValue": "ALL",
+        "current": {
+          "text": "All",
+          "value": "ALL"
+        },
+        "refresh": 1,
+        "sort": 1
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 900,
       "type": "stat",
-      "title": "Total Capital at Expiry Risk",
-      "description": "Total wholesale value of stock expiring within <= 90 days",
+      "title": "REFRESHES SINCE BASELINE",
+      "description": "How many times the inventory data mart has been refreshed with new data since the first (baseline) load. 0 = baseline only; 2 = both demo refreshes are done.",
       "datasource": {
         "type": "postgres",
         "uid": "Staging-Postgres"
       },
       "gridPos": {
-        "h": 4,
-        "w": 8,
+        "h": 3,
+        "w": 6,
         "x": 0,
-        "y": 2
+        "y": 0
       },
       "targets": [
         {
+          "rawSql": "SELECT GREATEST(COUNT(DISTINCT published_at) - 1, 0)::int AS \"value\" FROM mart.refresh_status",
           "format": "table",
-          "rawSql": "SELECT coalesce(sum(at_risk_usd), 0) AS \"At Risk USD\" FROM mart.near_expiry",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#CBD5E1"
+          },
+          "displayName": "REFRESHES SINCE BASELINE",
+          "unit": "short"
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "textMode": "value",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "titleSize": 15,
+          "valueSize": 26
+        }
+      }
+    },
+    {
+      "id": 901,
+      "type": "stat",
+      "title": "LAST REFRESHED",
+      "description": "How long ago the inventory data mart was last updated with new data.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 6,
+        "y": 0
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT (EXTRACT(EPOCH FROM MAX(published_at)) * 1000)::bigint AS \"value\" FROM mart.refresh_status",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#CBD5E1"
+          },
+          "displayName": "LAST REFRESHED",
+          "unit": "dateTimeFromNow"
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "textMode": "value",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "titleSize": 15,
+          "valueSize": 26
+        }
+      }
+    },
+    {
+      "id": 902,
+      "type": "stat",
+      "title": "INVENTORY SNAPSHOTS LOADED",
+      "description": "Number of daily lot snapshots now in the data mart. The figure in brackets is how many the latest refresh added.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "rawSql": "WITH r AS (SELECT row_count, ROW_NUMBER() OVER (ORDER BY published_at DESC) AS rn FROM mart.refresh_status WHERE table_name = 'fact_inventory_snapshot') SELECT to_char(MAX(row_count) FILTER (WHERE rn = 1), 'FM999,999,999') || '  (+' || to_char(COALESCE(MAX(row_count) FILTER (WHERE rn = 1) - MAX(row_count) FILTER (WHERE rn = 2), 0), 'FM999,999,999') || ')' AS \"value\" FROM r",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#CBD5E1"
+          },
+          "displayName": "INVENTORY SNAPSHOTS LOADED"
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "textMode": "value",
+        "wideLayout": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "text": {
+          "titleSize": 15,
+          "valueSize": 24
+        }
+      }
+    },
+    {
+      "id": 903,
+      "type": "stat",
+      "title": "SHIPMENT LINES LOADED",
+      "description": "Number of inbound shipment lines now in the data mart. The figure in brackets is how many the latest refresh added.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "targets": [
+        {
+          "rawSql": "WITH r AS (SELECT row_count, ROW_NUMBER() OVER (ORDER BY published_at DESC) AS rn FROM mart.refresh_status WHERE table_name = 'fact_shipment') SELECT to_char(MAX(row_count) FILTER (WHERE rn = 1), 'FM999,999,999') || '  (+' || to_char(COALESCE(MAX(row_count) FILTER (WHERE rn = 1) - MAX(row_count) FILTER (WHERE rn = 2), 0), 'FM999,999,999') || ')' AS \"value\" FROM r",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#CBD5E1"
+          },
+          "displayName": "SHIPMENT LINES LOADED"
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "textMode": "value",
+        "wideLayout": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "text": {
+          "titleSize": 15,
+          "valueSize": 24
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "VALUE AT RISK",
+      "description": "Wholesale value of stock that has expired or expires within 90 days, for the warehouse and window selected. Based on each lot's latest snapshot. Data: mart.near_expiry.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 0,
+        "y": 3
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT COALESCE(round(SUM(at_risk_usd)::numeric, 2), 0)::float AS \"value\" FROM mart.near_expiry WHERE ('${warehouse:raw}' = 'ALL' OR wh_name = '${warehouse:raw}') AND ('${bucket:raw}' = 'ALL' OR bucket = '${bucket:raw}')",
+          "format": "table",
           "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "currencyUSD",
+          "displayName": "Money tied up in stock about to expire",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FCA5A5"
+          },
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "#FCA5A5",
                 "value": null
-              },
-              {
-                "color": "#EAB839",
-                "value": 50000
-              },
-              {
-                "color": "#F2495C",
-                "value": 150000
               }
             ]
           }
         }
       },
       "options": {
-        "colorMode": "background",
-        "graphMode": "none"
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "titleSize": 12,
+          "valueSize": 52
+        }
       }
     },
     {
       "id": 3,
       "type": "stat",
-      "title": "Near-Expiry Lots Affected",
-      "description": "Count of distinct warehouse lots expiring within <= 90 days",
+      "title": "CRITICAL: EXPIRED + 0-30 DAYS",
+      "description": "Wholesale value of stock already expired or expiring within 30 days. This needs action now. The Expiry window filter does not change it. Data: mart.near_expiry.",
       "datasource": {
         "type": "postgres",
         "uid": "Staging-Postgres"
       },
       "gridPos": {
-        "h": 4,
-        "w": 8,
-        "x": 8,
-        "y": 2
+        "h": 5,
+        "w": 6,
+        "x": 6,
+        "y": 3
       },
       "targets": [
         {
+          "rawSql": "SELECT COALESCE(round(SUM(at_risk_usd)::numeric, 2), 0)::float AS \"value\" FROM mart.near_expiry WHERE ('${warehouse:raw}' = 'ALL' OR wh_name = '${warehouse:raw}') AND bucket IN ('Expired', '0-30')",
           "format": "table",
-          "rawSql": "SELECT coalesce(sum(lots), 0) AS \"Total Lots\" FROM mart.near_expiry",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "displayName": "Money that must be acted on now",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FCA5A5"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#FCA5A5",
+                "value": null
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "titleSize": 12,
+          "valueSize": 52
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "LOTS AT RISK",
+      "description": "Number of warehouse lots holding stock that has expired or expires within 90 days, for the selection. Data: mart.near_expiry.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 12,
+        "y": 3
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT COALESCE(SUM(lots), 0)::float AS \"value\" FROM mart.near_expiry WHERE ('${warehouse:raw}' = 'ALL' OR wh_name = '${warehouse:raw}') AND ('${bucket:raw}' = 'ALL' OR bucket = '${bucket:raw}')",
+          "format": "table",
           "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "short",
+          "displayName": "Lots expiring within 90 days or already expired",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FCD34D"
+          },
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "#FCD34D",
                 "value": null
-              },
-              {
-                "color": "#EAB839",
-                "value": 10
-              },
-              {
-                "color": "#F2495C",
-                "value": 30
               }
             ]
           }
         }
       },
       "options": {
-        "colorMode": "background",
-        "graphMode": "none"
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "titleSize": 12,
+          "valueSize": 52
+        }
       }
     },
     {
-      "id": 4,
+      "id": 5,
       "type": "stat",
-      "title": "Critical Stock Expiring (0-30 Days)",
-      "description": "Immediate write-off danger if not expedited or returned",
+      "title": "PACKS AT RISK",
+      "description": "Number of packs in those lots. Data: mart.near_expiry.",
       "datasource": {
         "type": "postgres",
         "uid": "Staging-Postgres"
       },
       "gridPos": {
-        "h": 4,
-        "w": 8,
-        "x": 16,
-        "y": 2
+        "h": 5,
+        "w": 6,
+        "x": 18,
+        "y": 3
       },
       "targets": [
         {
+          "rawSql": "SELECT COALESCE(SUM(qty), 0)::float AS \"value\" FROM mart.near_expiry WHERE ('${warehouse:raw}' = 'ALL' OR wh_name = '${warehouse:raw}') AND ('${bucket:raw}' = 'ALL' OR bucket = '${bucket:raw}')",
           "format": "table",
-          "rawSql": "SELECT coalesce(sum(at_risk_usd), 0) AS \"0-30 Day Risk\" FROM mart.near_expiry WHERE bucket IN ('0-30', 'Expired')",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "displayName": "Packs that may be wasted",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FCD34D"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#FCD34D",
+                "value": null
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "titleSize": 12,
+          "valueSize": 52
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "barchart",
+      "title": "VALUE AT RISK BY WAREHOUSE & EXPIRY WINDOW",
+      "description": "Stacked horizontal bars: each warehouse's value at risk split into Expired (red), 0-30 days (orange), 31-60 days (brown) and 61-90 days (green); empty windows are left out. Data: mart.near_expiry.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT regexp_replace(wh_name, ' (Distribution Center|Cold Chain Hub)$', '') AS \"Warehouse\", NULLIF(SUM(at_risk_usd) FILTER (WHERE bucket = 'Expired'), 0)::float AS \"Expired\", NULLIF(SUM(at_risk_usd) FILTER (WHERE bucket = '0-30'), 0)::float AS \"0-30\", NULLIF(SUM(at_risk_usd) FILTER (WHERE bucket = '31-60'), 0)::float AS \"31-60\", NULLIF(SUM(at_risk_usd) FILTER (WHERE bucket = '61-90'), 0)::float AS \"61-90\" FROM mart.near_expiry WHERE ('${warehouse:raw}' = 'ALL' OR wh_name = '${warehouse:raw}') AND ('${bucket:raw}' = 'ALL' OR bucket = '${bucket:raw}') GROUP BY 1 ORDER BY SUM(at_risk_usd) DESC",
+          "format": "table",
           "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "currencyUSD",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Expired"
+            },
+            "properties": [
               {
-                "color": "green",
-                "value": null
-              },
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#DC2626"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "0-30"
+            },
+            "properties": [
               {
-                "color": "#F2495C",
-                "value": 1
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#EA580C"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "31-60"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#B45309"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "61-90"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#059669"
+                }
               }
             ]
           }
-        }
+        ]
       },
       "options": {
-        "colorMode": "background",
-        "graphMode": "none"
+        "orientation": "horizontal",
+        "barWidth": 0.62,
+        "barRadius": 0.2,
+        "showValue": "always",
+        "stacking": "normal",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "xTickLabelRotation": 0,
+        "xField": "Warehouse"
       }
     },
     {
-      "id": 5,
+      "id": 11,
+      "type": "barchart",
+      "title": "PACKS AT RISK BY WAREHOUSE & EXPIRY WINDOW",
+      "description": "Same split, counted in packs instead of money, so cheap bulk stock is not hidden behind expensive stock. Data: mart.near_expiry.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT regexp_replace(wh_name, ' (Distribution Center|Cold Chain Hub)$', '') AS \"Warehouse\", NULLIF(SUM(qty) FILTER (WHERE bucket = 'Expired'), 0)::float AS \"Expired\", NULLIF(SUM(qty) FILTER (WHERE bucket = '0-30'), 0)::float AS \"0-30\", NULLIF(SUM(qty) FILTER (WHERE bucket = '31-60'), 0)::float AS \"31-60\", NULLIF(SUM(qty) FILTER (WHERE bucket = '61-90'), 0)::float AS \"61-90\" FROM mart.near_expiry WHERE ('${warehouse:raw}' = 'ALL' OR wh_name = '${warehouse:raw}') AND ('${bucket:raw}' = 'ALL' OR bucket = '${bucket:raw}') GROUP BY 1 ORDER BY SUM(qty) DESC",
+          "format": "table",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Expired"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#DC2626"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "0-30"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#EA580C"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "31-60"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#B45309"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "61-90"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#059669"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "barWidth": 0.62,
+        "barRadius": 0.2,
+        "showValue": "always",
+        "stacking": "normal",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "xTickLabelRotation": 0,
+        "xField": "Warehouse"
+      }
+    },
+    {
+      "id": 20,
       "type": "table",
-      "title": "Near-Expiry Breakdown Matrix by Warehouse & Urgency Bucket",
-      "description": "Breakdown of lots, pack quantities, and monetary value at risk",
+      "title": "NEAR-EXPIRY MATRIX BY WAREHOUSE & URGENCY",
+      "description": "Each row is one warehouse and expiry window. Expired is red, 0-30 orange, 31-60 brown, 61-90 green. Most urgent windows first. Data: mart.near_expiry.",
       "datasource": {
         "type": "postgres",
         "uid": "Staging-Postgres"
@@ -187,21 +789,85 @@
         "h": 9,
         "w": 24,
         "x": 0,
-        "y": 6
+        "y": 18
       },
       "targets": [
         {
+          "rawSql": "SELECT wh_name AS \"Warehouse\", bucket AS \"Expiry Window\", lots AS \"Lots\", qty AS \"Quantity (Packs)\", at_risk_usd AS \"Value at Risk ($)\" FROM mart.near_expiry WHERE ('${warehouse:raw}' = 'ALL' OR wh_name = '${warehouse:raw}') AND ('${bucket:raw}' = 'ALL' OR bucket = '${bucket:raw}') ORDER BY CASE bucket WHEN 'Expired' THEN 1 WHEN '0-30' THEN 2 WHEN '31-60' THEN 3 ELSE 4 END, at_risk_usd DESC",
           "format": "table",
-          "rawSql": "SELECT wh_name AS \"Warehouse\", bucket AS \"Expiry Window\", lots AS \"Lots\", qty AS \"Quantity (Packs)\", at_risk_usd AS \"Value at Risk (USD)\" FROM mart.near_expiry ORDER BY CASE bucket WHEN 'Expired' THEN 1 WHEN '0-30' THEN 2 WHEN '31-60' THEN 3 ELSE 4 END, at_risk_usd DESC",
           "refId": "A"
         }
       ],
       "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "Value at Risk (USD)"
+              "options": "Expiry Window"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Expired": {
+                        "color": "#DC2626",
+                        "index": 0,
+                        "text": "Expired"
+                      },
+                      "0-30": {
+                        "color": "#EA580C",
+                        "index": 1,
+                        "text": "0-30"
+                      },
+                      "31-60": {
+                        "color": "#B45309",
+                        "index": 2,
+                        "text": "31-60"
+                      },
+                      "61-90": {
+                        "color": "#059669",
+                        "index": 3,
+                        "text": "61-90"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value at Risk ($)"
             },
             "properties": [
               {
@@ -209,65 +875,44 @@
                 "value": "currencyUSD"
               }
             ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Quantity (Packs)"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "short"
-              }
-            ]
           }
         ]
-      }
-    },
-    {
-      "id": 99,
-      "type": "timeseries",
-      "title": "Pipeline Live Refresh Verification (mart.refresh_status)",
-      "description": "Demonstrates real-time row count progression across Airflow refresh cycles",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "gridPos": {
-        "h": 7,
-        "w": 24,
-        "x": 0,
-        "y": 15
-      },
-      "targets": [
-        {
-          "format": "time_series",
-          "rawSql": "SELECT published_at AS time, table_name AS metric, row_count FROM mart.refresh_status ORDER BY 1",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "stepAfter",
-            "showPoints": "always",
-            "pointSize": 6
-          },
-          "unit": "short"
-        },
-        "overrides": []
       },
       "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "lastNotNull"
-          ]
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
         }
       }
     }
-  ]
+  ],
+  "time": {
+    "from": "2023-01-01T00:00:00.000Z",
+    "to": "2027-03-31T23:59:59.000Z"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m",
+      "5m"
+    ],
+    "time_options": [
+      "5m",
+      "15m",
+      "1h",
+      "6h",
+      "12h",
+      "24h",
+      "2d",
+      "7d",
+      "30d",
+      "90d",
+      "1y",
+      "3y",
+      "5y"
+    ]
+  }
 }

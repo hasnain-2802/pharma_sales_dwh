@@ -130,7 +130,8 @@ quarantine and latency behaviour. Each run adds about 4,000 rows to `stg.iot_str
 | `dag_03_transform` | manual | Staging → DuckDB star schema (incremental) |
 | `dag_04_query` | manual | Aggregates + 11 queries (base vs optimized, 3 repeats) → `ops.query_log` |
 | `dag_07_phase1_refresh` | manual | **Milestone 2** end-to-end refresh for Phase 1 |
-| `dag_05_inventory_transform`, `dag_06_phase2_refresh` | manual | Phase 2 (inventory mart), separate milestone |
+| `dag_05_inventory_transform` | manual | **IER baseline**: staging → inventory/shipment/manufacturing facts → aggregates → publish `mart.*` → queries |
+| `dag_06_phase2_refresh` | manual | **IER refresh**: generate (02/03/04) → ingest → transform → aggregate → publish → query |
 
 ## Data Warehouse Features
 
@@ -314,3 +315,27 @@ pharma_sales_dwh/
   target) come from the simulator's deliberately injected late and malformed readings.
 * Staging totals on the Storage dashboard include streamed events, because the stream writes
   to the same IoT staging table as the batch load.
+
+
+## Phase 2 — Inventory, Expiry & Replenishment (IER) mart
+
+**Facts:** `fact_inventory_snapshot` (daily lot snapshot, partitioned export by `year_month`),
+`fact_shipment` (inbound shipment line), `fact_manufacturing` (production batch).
+**Dimensions:** `dim_warehouse`, `dim_carrier`, `dim_plant`, conformed `dim_medicine` (SCD-2) and `dim_date`
+(role-playing: snapshot, expiry, dispatch, promised, actual completion, release), junk dimensions
+`dim_inventory_profile`, `dim_shipment_profile`, `dim_mfg_profile`.
+
+Run order: switch on `dag_05_inventory_transform` and trigger it once (baseline, publishes `mart.refresh_status` refresh 0),
+then trigger `dag_06_phase2_refresh` twice. Each refresh adds 50 manufacturing batches, 150 shipment lines and
+~45 days of snapshots for the new lots plus 300 existing lots that keep ageing.
+
+Risk thresholds (`src/transform/inv_mart.py`): stockout risk if days of cover < 7 or >= 10% of lot snapshots depleted;
+overstock if utilisation > 85% or days of cover > 60.
+
+| Dashboard (Grafana) | Source |
+|---|---|
+| Stockout vs Overstock Monitoring (+ replenishment supply) | `mart.inv_by_warehouse`, `mart.mfg_month` |
+| Near-Expiry Risk Matrix | `mart.near_expiry` |
+| FEFO Compliance Score | `mart.fefo`, `mart.carrier_otif` |
+
+Each IER dashboard starts with the same refresh row as Phase 1, read from `mart.refresh_status`.

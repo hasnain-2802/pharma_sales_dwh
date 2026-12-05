@@ -22,6 +22,7 @@ def phase2_refresh():
         step("load_dimensions", "src.transform.inventory", "load_inventory_dims"),
         step("load_fact_inventory", "src.transform.inventory", "load_fact_inventory"),
         step("load_fact_shipment", "src.transform.inventory", "load_fact_shipment"),
+        step("load_fact_manufacturing", "src.transform.inventory", "load_fact_manufacturing"),
         step("commit_batches", "src.transform.inventory", "commit_inventory_batches"),
         step("parquet_partitions", "src.transform.inventory", "export_parquet"),
         step("validate", "src.transform.inventory", "validate_inventory"),

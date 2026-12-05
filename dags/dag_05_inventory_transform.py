@@ -39,6 +39,11 @@ def inventory_transform():
         return inventory.load_fact_shipment()
 
     @task
+    def fact_manufacturing():
+        from src.transform import inventory
+        return inventory.load_fact_manufacturing()
+
+    @task
     def commit_batches():
         from src.transform import inventory
         return inventory.commit_inventory_batches()
@@ -53,8 +58,24 @@ def inventory_transform():
         from src.transform import inventory
         return inventory.validate_inventory()
 
+    @task
+    def build_aggregates():
+        from src.transform import inv_mart
+        return inv_mart.build_inv_aggregates()
+
+    @task
+    def publish_mart():
+        from src.transform import inv_mart
+        return inv_mart.publish_mart()
+
+    @task
+    def run_queries():
+        from src.transform import inv_mart
+        return inv_mart.run_inv_queries()
+
     (init_schema() >> extract() >> dims() >> fact_inventory() >> fact_shipment()
-     >> commit_batches() >> parquet_partitions() >> validate())
+     >> fact_manufacturing() >> commit_batches() >> parquet_partitions() >> validate()
+     >> build_aggregates() >> publish_mart() >> run_queries())
 
 
 inventory_transform()
