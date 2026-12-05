@@ -13,7 +13,19 @@ N_MFG = 50              # new manufacturing batches per refresh (feed the new sh
 N_SHIP = 150            # new shipment lines per refresh
 CARRY_LOTS = 300        # existing active lots that keep receiving daily snapshots
 WINDOW = 45             # days of snapshots per refresh
-SHORT_DATED_SHARE = 0.15
+SHORT_DATED_SHARE = 0.03   # share of new lots received with 20-100 days of shelf life left (baseline has very few)
+
+# Calibration to the baseline (assumptions documented in the report):
+P_ON_TIME = 0.95           # baseline carrier on-time rate ~95%
+P_IN_FULL = 0.94           # baseline in-full rate ~94%  -> OTIF ~ 89% like the baseline
+PICK_RATE = (0.006, 0.024) # daily share of stock picked (mean 1.5% -> ~65-70 days of cover, as in the baseline)
+
+# Demand-surge scenario: in this refresh one warehouse is drawn down fast so that the
+# "Stockout risk" status is demonstrated. Override with env vars if needed.
+SURGE_REFRESH = int(os.environ.get("P2_SURGE_REFRESH", "2"))
+SURGE_WH = os.environ.get("P2_SURGE_WH", "")        # empty = third warehouse in sorted order
+SURGE_DAYS = 21
+SURGE_RATE = (0.35, 0.70)
 FEFO_P = {"WH001": .95, "WH002": .93, "WH003": .94, "WH004": .90, "WH005": .92, "WH006": .82}
 
 
@@ -97,7 +109,23 @@ def _carry_lots(t04, last_snap):
     return df.to_dict("records")
 
 
-def _walk(rng, base, lot, wh, expiry, day, end, stock, first, received, damaged, inv_n, out):
+def _month_end(d):
+    return (d.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
+
+
+def _refresh_no():
+    f = OUT.parent / "p2_refresh_counter.txt"
+    try:
+        return int(f.read_text().strip()) + 1
+    except (OSError, ValueError):
+        return 1
+
+
+def _save_refresh_no(n):
+    (OUT.parent / "p2_refresh_counter.txt").write_text(str(n))
+
+
+def _walk(rng, base, lot, wh, expiry, day, end, stock, first, received, damaged, inv_n, out, surge_from=None):
     """Daily snapshot walk for one lot from `day` to `end`; appends rows to `out`."""
     iso = lambda d: d.strftime("%Y-%m-%d")
     while day <= end:
@@ -110,7 +138,11 @@ def _walk(rng, base, lot, wh, expiry, day, end, stock, first, received, damaged,
         elif days < 0:
             picked, exp_q = 0, stock
         else:
-            picked, exp_q = min(stock, int(stock * rng.uniform(0.01, 0.06))), 0
+            if surge_from is not None and day >= surge_from:
+                picked = min(stock, max(1, int(stock * rng.uniform(*SURGE_RATE))))
+            else:
+                picked = min(stock, int(stock * rng.uniform(*PICK_RATE)))
+            exp_q = 0
         closing = opening + rec - picked - exp_q
         if first:
             status = "Quarantined"
@@ -153,7 +185,10 @@ def generate_refresh(seed=None):
     t04 = _tmpl("04_warehouse_data.csv", "WarehouseID")
     wh_ids = sorted(t04["WarehouseID"].unique())
     start = max(ids["last_snap"], ids["last_disp"]) + timedelta(days=1)
-    end = start + timedelta(days=WINDOW - 1)
+    end = _month_end(start + timedelta(days=WINDOW - 1))   # whole calendar months: no partial latest month
+    refresh_no = _refresh_no()
+    surge_wh = SURGE_WH or wh_ids[min(2, len(wh_ids) - 1)]
+    surge_from = end - timedelta(days=SURGE_DAYS - 1) if refresh_no == SURGE_REFRESH else None
     ship_n, lot_n, inv_n, mo_n = ids["ship"], ids["lot"], ids["inv"], ids["mfg"]
     mfg_rows, ship_rows, snap_rows = [], [], []
     iso = lambda d: d.strftime("%Y-%m-%d")
@@ -203,12 +238,20 @@ def generate_refresh(seed=None):
         lot_n += 1
         disp = start + timedelta(days=rng.randint(0, 29))
         promised = disp + timedelta(days=rng.randint(2, 5))
-        actual = promised + timedelta(days=rng.choice([0, 0, 0, 1, 2]))
-        qty = rng.randint(2000, 15000)
-        damaged = rng.choice([0, 0, 0, rng.randint(1, 60)])
-        short = rng.choice([0, 0, 0, rng.randint(1, 200)])
+        try:
+            base_q = float(s.get("ShippedQuantityPacks") or 0)
+        except (TypeError, ValueError):
+            base_q = 0
+        qty = int(min(15000, max(200, base_q * rng.uniform(0.8, 1.2)))) if base_q > 0 else rng.randint(500, 4000)
+        on_time = "Y" if rng.random() < P_ON_TIME else "N"
+        actual = promised + timedelta(days=0 if on_time == "Y" else rng.choice([1, 2]))
+        if rng.random() < P_IN_FULL:
+            damaged = short = 0
+        else:
+            damaged, short = rng.randint(0, 60), rng.randint(0, 200)
+            if damaged + short == 0:
+                short = rng.randint(1, 200)
         received = qty - damaged - short
-        on_time = "Y" if actual <= promised else "N"
         in_full = "Y" if (damaged == 0 and short == 0) else "N"
         freight = round(qty * rng.uniform(0.12, 0.30), 2)
         s.update({
@@ -233,7 +276,8 @@ def generate_refresh(seed=None):
                      "ProductionBatchID": s["ProductionBatchID"], "MedicineID": s["MedicineID"],
                      "GTIN14": s["GTIN14"]})
         inv_n = _walk(rng, base, f"WHLOT-{lot_n:07d}", wh, expiry, actual, end, 0, True,
-                      received, damaged, inv_n, snap_rows)
+                      received, damaged, inv_n, snap_rows,
+                      surge_from if wh == surge_wh else None)
 
     # 3) existing lots keep ageing: continue their daily snapshots through the new window
     carried = 0
@@ -249,7 +293,8 @@ def generate_refresh(seed=None):
             lot, wh = row["WarehouseLotID"], row["WarehouseID"]
         except (KeyError, ValueError, TypeError):
             continue
-        inv_n = _walk(rng, row, lot, wh, expiry, start, end, stock, False, 0, 0, inv_n, snap_rows)
+        inv_n = _walk(rng, row, lot, wh, expiry, start, end, stock, False, 0, 0, inv_n, snap_rows,
+                      surge_from if wh == surge_wh else None)
         carried += 1
 
     OUT.mkdir(parents=True, exist_ok=True)
@@ -259,7 +304,8 @@ def generate_refresh(seed=None):
     pd.DataFrame(mfg_rows)[list(t02.columns)].to_csv(f2, index=False)
     pd.DataFrame(ship_rows)[list(t03.columns)].to_csv(f3, index=False)
     pd.DataFrame(snap_rows)[list(t04.columns)].to_csv(f4, index=False)
-    return {"mfg_rows": len(mfg_rows), "ship_rows": len(ship_rows), "snapshot_rows": len(snap_rows),
+    _save_refresh_no(refresh_no)
+    return {"refresh_no": refresh_no, "surge": f"{surge_wh} from {surge_from}" if surge_from else None, "mfg_rows": len(mfg_rows), "ship_rows": len(ship_rows), "snapshot_rows": len(snap_rows),
             "carried_lots": carried, "window": f"{start} to {end}", "files": [f2.name, f3.name, f4.name]}
 
 

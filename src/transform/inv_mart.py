@@ -10,7 +10,7 @@ from src.transform.dwh import connect, DB_PATH
 STOCKOUT_COVER_DAYS = 7      # less than 7 days of cover  -> stockout risk
 STOCKOUT_PCT_LIMIT = 10      # >=10% of lot snapshots depleted -> stockout risk
 OVERSTOCK_UTIL_PCT = 85      # bin utilisation above 85% -> overstock
-OVERSTOCK_COVER_DAYS = 75    # more than 60 days of cover -> overstock
+OVERSTOCK_COVER_DAYS = 75    # more than 75 days of cover -> overstock
 
 DAY_SEL = """
 SELECT f.snapshot_date_key, d.year_month, w.wh_id, w.wh_name,
