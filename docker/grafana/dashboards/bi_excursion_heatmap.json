@@ -1,78 +1,47 @@
 {
-  "id": null,
+  "title": "Cold-Chain Excursion Heatmaps",
   "uid": "bi-excursion-heatmap",
-  "title": "Cold Chain Excursion Heatmaps",
-  "description": "Decision: Which warehouse zones and carriers are losing temperature control, which shipments are at risk, and which production batch do they trace back to?",
   "tags": [
-    "pharma",
-    "bi",
     "phase3",
-    "cold-chain",
-    "iot",
-    "heatmap"
+    "bi",
+    "showcase"
   ],
   "timezone": "browser",
+  "refresh": "30s",
+  "editable": true,
+  "graphTooltip": 1,
   "schemaVersion": 39,
   "version": 1,
-  "refresh": "10s",
-  "editable": true,
   "fiscalYearStartMonth": 0,
-  "graphTooltip": 1,
-  "style": "dark",
-  "liveNow": false,
-  "weekStart": "",
-  "annotations": {
-    "list": [
-      {
-        "builtIn": 1,
-        "datasource": {
-          "type": "grafana",
-          "uid": "-- Grafana --"
-        },
-        "enable": true,
-        "hide": true,
-        "iconColor": "rgba(0, 211, 255, 1)",
-        "name": "Annotations & Alerts",
-        "type": "dashboard"
-      }
+  "time": {
+    "from": "2025-06-17T00:00:00.000Z",
+    "to": "2026-06-01T00:00:00.000Z"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "10s",
+      "30s",
+      "1m",
+      "5m",
+      "15m"
     ]
   },
   "links": [
     {
-      "title": "Commercial BI",
-      "type": "dashboards",
-      "tags": [
-        "bi"
-      ],
-      "asDropdown": true,
+      "asDropdown": false,
+      "icon": "dashboard",
       "includeVars": false,
-      "keepTime": true,
-      "icon": "dashboard"
-    },
-    {
-      "title": "Pipeline & Ops",
-      "type": "dashboards",
+      "keepTime": false,
       "tags": [
-        "operations"
+        "showcase"
       ],
-      "asDropdown": true,
-      "includeVars": false,
-      "keepTime": true,
-      "icon": "bolt"
+      "targetBlank": false,
+      "title": "",
+      "type": "dashboards"
     }
   ],
-  "time": {
-    "from": "2023-01-01T00:00:00.000Z",
-    "to": "2027-03-31T23:59:59.000Z"
-  },
-  "timepicker": {
-    "refresh_intervals": [
-      "5s",
-      "10s",
-      "30s",
-      "1m",
-      "5m"
-    ]
+  "annotations": {
+    "list": []
   },
   "templating": {
     "list": [
@@ -81,369 +50,227 @@
         "label": "Warehouse",
         "type": "query",
         "datasource": {
-          "type": "postgres",
+          "type": "grafana-postgresql-datasource",
           "uid": "Staging-Postgres"
         },
-        "query": "SELECT DISTINCT wh_id FROM mart.p3_zone_month ORDER BY 1",
-        "multi": false,
+        "multi": true,
         "includeAll": true,
-        "refresh": 1,
-        "sort": 1,
-        "allValue": "ALL",
         "current": {
-          "text": "All",
-          "value": "ALL"
-        }
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "refresh": 2,
+        "sort": 1,
+        "query": "SELECT DISTINCT wh_id FROM mart.p3_zone_hour ORDER BY 1",
+        "definition": "SELECT DISTINCT wh_id FROM mart.p3_zone_hour ORDER BY 1",
+        "hide": 0
       },
       {
         "name": "zone_type",
         "label": "Zone type",
         "type": "query",
         "datasource": {
-          "type": "postgres",
+          "type": "grafana-postgresql-datasource",
           "uid": "Staging-Postgres"
         },
-        "query": "SELECT DISTINCT zone_type FROM mart.p3_zone_month ORDER BY 1",
-        "multi": false,
+        "multi": true,
         "includeAll": true,
-        "refresh": 1,
-        "sort": 1,
-        "allValue": "ALL",
         "current": {
-          "text": "All",
-          "value": "ALL"
-        }
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "refresh": 2,
+        "sort": 1,
+        "query": "SELECT DISTINCT zone_type FROM mart.p3_zone_hour ORDER BY 1",
+        "definition": "SELECT DISTINCT zone_type FROM mart.p3_zone_hour ORDER BY 1",
+        "hide": 0
+      },
+      {
+        "name": "zone",
+        "label": "Zone",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "Staging-Postgres"
+        },
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "refresh": 2,
+        "sort": 1,
+        "query": "SELECT DISTINCT zone_id FROM mart.p3_zone_hour WHERE wh_id IN (${warehouse:singlequote}) AND zone_type IN (${zone_type:singlequote}) ORDER BY 1",
+        "definition": "SELECT DISTINCT zone_id FROM mart.p3_zone_hour WHERE wh_id IN (${warehouse:singlequote}) AND zone_type IN (${zone_type:singlequote}) ORDER BY 1",
+        "hide": 0
       },
       {
         "name": "carrier",
         "label": "Carrier",
         "type": "query",
         "datasource": {
-          "type": "postgres",
+          "type": "grafana-postgresql-datasource",
           "uid": "Staging-Postgres"
         },
-        "query": "SELECT DISTINCT carrier_name FROM mart.p3_vehicle_month ORDER BY 1",
-        "multi": false,
+        "multi": true,
         "includeAll": true,
-        "refresh": 1,
-        "sort": 1,
-        "allValue": "ALL",
         "current": {
-          "text": "All",
-          "value": "ALL"
-        }
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "refresh": 2,
+        "sort": 1,
+        "query": "SELECT DISTINCT carrier_name FROM mart.p3_vehicle_month ORDER BY 1",
+        "definition": "SELECT DISTINCT carrier_name FROM mart.p3_vehicle_month ORDER BY 1",
+        "hide": 0
       },
       {
-        "name": "zone",
-        "label": "Zone (trace)",
+        "name": "mode",
+        "label": "Mode",
         "type": "query",
         "datasource": {
-          "type": "postgres",
+          "type": "grafana-postgresql-datasource",
           "uid": "Staging-Postgres"
         },
-        "query": "SELECT DISTINCT zone_id FROM mart.p3_zone_month ORDER BY 1",
-        "multi": false,
-        "includeAll": false,
-        "refresh": 1,
-        "sort": 1,
+        "multi": true,
+        "includeAll": true,
         "current": {
-          "text": "WH004-COLD-01",
-          "value": "WH004-COLD-01"
-        }
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "refresh": 2,
+        "sort": 1,
+        "query": "SELECT DISTINCT transport_mode FROM mart.p3_vehicle_month ORDER BY 1",
+        "definition": "SELECT DISTINCT transport_mode FROM mart.p3_vehicle_month ORDER BY 1",
+        "hide": 0
       },
       {
-        "name": "batch",
-        "label": "Batch (contains)",
-        "type": "textbox",
-        "query": "",
-        "current": {
-          "text": "",
-          "value": ""
+        "name": "medicine",
+        "label": "Medicine",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "Staging-Postgres"
         },
-        "options": [
-          {
-            "selected": true,
-            "text": "",
-            "value": ""
-          }
-        ]
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "refresh": 2,
+        "sort": 1,
+        "query": "SELECT DISTINCT medicine FROM mart.p3_excursions WHERE medicine IS NOT NULL ORDER BY 1",
+        "definition": "SELECT DISTINCT medicine FROM mart.p3_excursions WHERE medicine IS NOT NULL ORDER BY 1",
+        "hide": 0
       }
     ]
   },
   "panels": [
     {
-      "id": 900,
-      "type": "stat",
-      "title": "REFRESHES SINCE BASELINE",
-      "description": "How many times the Phase 3 mart has been refreshed since the baseline load. 0 = baseline only; 2 = both demo refreshes done.",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
+      "id": 1,
+      "type": "text",
+      "title": "",
+      "transparent": true,
       "gridPos": {
         "x": 0,
         "y": 0,
-        "w": 6,
-        "h": 3
-      },
-      "targets": [
-        {
-          "rawSql": "SELECT GREATEST(COUNT(DISTINCT published_at) - 1, 0)::int AS \"value\" FROM mart.p3_refresh_status",
-          "format": "table",
-          "refId": "A",
-          "datasource": {
-            "type": "postgres",
-            "uid": "Staging-Postgres"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#CBD5E1"
-          },
-          "displayName": "REFRESHES SINCE BASELINE",
-          "unit": "short"
-        },
-        "overrides": []
+        "w": 24,
+        "h": 2
       },
       "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "vertical",
-        "textMode": "value",
-        "wideLayout": false,
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "text": {
-          "titleSize": 13,
-          "valueSize": 26
-        }
-      }
-    },
-    {
-      "id": 901,
-      "type": "stat",
-      "title": "LAST REFRESHED",
-      "description": "How long ago the Phase 3 mart was last published by a full refresh.",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "gridPos": {
-        "x": 6,
-        "y": 0,
-        "w": 6,
-        "h": 3
-      },
-      "targets": [
-        {
-          "rawSql": "SELECT (EXTRACT(EPOCH FROM MAX(published_at)) * 1000)::bigint AS \"value\" FROM mart.p3_refresh_status",
-          "format": "table",
-          "refId": "A",
-          "datasource": {
-            "type": "postgres",
-            "uid": "Staging-Postgres"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#CBD5E1"
-          },
-          "displayName": "LAST REFRESHED",
-          "unit": "dateTimeFromNow"
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "vertical",
-        "textMode": "value",
-        "wideLayout": false,
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "text": {
-          "titleSize": 13,
-          "valueSize": 26
-        }
-      }
-    },
-    {
-      "id": 902,
-      "type": "stat",
-      "title": "SENSOR READINGS LOADED",
-      "description": "Number of IoT sensor readings now in the data mart. The figure in brackets is how many the latest refresh added.",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 0,
-        "w": 6,
-        "h": 3
-      },
-      "targets": [
-        {
-          "rawSql": "WITH r AS (SELECT row_count, ROW_NUMBER() OVER (ORDER BY published_at DESC) AS rn FROM mart.p3_refresh_status WHERE table_name = 'fact_sensor_reading') SELECT to_char(MAX(row_count) FILTER (WHERE rn = 1), 'FM999,999,999') || '  (+' || to_char(COALESCE(MAX(row_count) FILTER (WHERE rn = 1) - MAX(row_count) FILTER (WHERE rn = 2), 0), 'FM999,999,999') || ')' AS \"value\" FROM r",
-          "format": "table",
-          "refId": "A",
-          "datasource": {
-            "type": "postgres",
-            "uid": "Staging-Postgres"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#CBD5E1"
-          },
-          "displayName": "SENSOR READINGS LOADED",
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "vertical",
-        "textMode": "value",
-        "wideLayout": true,
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "/.*/",
-          "values": false
-        },
-        "text": {
-          "titleSize": 13,
-          "valueSize": 24
-        }
-      }
-    },
-    {
-      "id": 903,
-      "type": "stat",
-      "title": "HOURLY EXPOSURE ROWS",
-      "description": "Number of device-hour thermal exposure rows (hourly aggregate of the readings). The figure in brackets is the latest refresh.",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "gridPos": {
-        "x": 18,
-        "y": 0,
-        "w": 6,
-        "h": 3
-      },
-      "targets": [
-        {
-          "rawSql": "WITH r AS (SELECT row_count, ROW_NUMBER() OVER (ORDER BY published_at DESC) AS rn FROM mart.p3_refresh_status WHERE table_name = 'fact_thermal_exposure_hourly') SELECT to_char(MAX(row_count) FILTER (WHERE rn = 1), 'FM999,999,999') || '  (+' || to_char(COALESCE(MAX(row_count) FILTER (WHERE rn = 1) - MAX(row_count) FILTER (WHERE rn = 2), 0), 'FM999,999,999') || ')' AS \"value\" FROM r",
-          "format": "table",
-          "refId": "A",
-          "datasource": {
-            "type": "postgres",
-            "uid": "Staging-Postgres"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#CBD5E1"
-          },
-          "displayName": "HOURLY EXPOSURE ROWS",
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "vertical",
-        "textMode": "value",
-        "wideLayout": true,
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "/.*/",
-          "values": false
-        },
-        "text": {
-          "titleSize": 13,
-          "valueSize": 24
-        }
+        "mode": "html",
+        "content": "<div style='display:flex;justify-content:space-between;align-items:flex-end;padding:2px 4px 0 12px;border-left:3px solid #41D4CF'><div><div style='font-size:19px;font-weight:600;letter-spacing:.2px'>Cold-Chain Excursion Heatmaps</div><div style='opacity:.7;font-size:12px;margin-top:2px'>Where and when do temperatures leave the safe range (cold rooms and vehicles), which carriers cause it, and which batches must be quarantined?</div></div><div style='opacity:.75;font-size:11px;text-align:right'>Heat scale · % of readings out of range<span style='display:inline-block;width:14px;height:10px;background:#1F2B2D;margin:0 3px 0 8px;border-radius:2px;vertical-align:middle'></span>0<span style='display:inline-block;width:14px;height:10px;background:#4A3A31;margin:0 3px 0 8px;border-radius:2px;vertical-align:middle'></span>< 1<span style='display:inline-block;width:14px;height:10px;background:#7A4A36;margin:0 3px 0 8px;border-radius:2px;vertical-align:middle'></span>1–3<span style='display:inline-block;width:14px;height:10px;background:#A9583D;margin:0 3px 0 8px;border-radius:2px;vertical-align:middle'></span>3–10<span style='display:inline-block;width:14px;height:10px;background:#D46C4E;margin:0 3px 0 8px;border-radius:2px;vertical-align:middle'></span>10–25<span style='display:inline-block;width:14px;height:10px;background:#F08F6F;margin:0 3px 0 8px;border-radius:2px;vertical-align:middle'></span>≥ 25<br>Tiles = latest month with ≥ 200 readings · months with fewer readings are left blank</div></div>"
       }
     },
     {
       "id": 2,
       "type": "stat",
-      "title": "ZONE READINGS OUTSIDE RANGE",
-      "description": "Share of warehouse-zone readings outside the medicine storage range (2-8 C cold rooms, 15-25 C ambient), for the selection. Data: mart.p3_zone_month.",
+      "title": "In-transit breach rate",
+      "description": "Vehicle sensor readings outside the medicine's temperature range ÷ all vehicle readings.",
       "datasource": {
-        "type": "postgres",
+        "type": "grafana-postgresql-datasource",
         "uid": "Staging-Postgres"
       },
       "gridPos": {
         "x": 0,
-        "y": 3,
+        "y": 2,
         "w": 6,
         "h": 5
       },
       "targets": [
         {
-          "rawSql": "SELECT COALESCE(round((100.0 * SUM(temp_breaches) / NULLIF(SUM(readings), 0))::numeric, 3), 0)::float AS \"value\" FROM mart.p3_zone_month WHERE ('${warehouse:raw}' = 'ALL' OR wh_id = '${warehouse:raw}') AND ('${zone_type:raw}' = 'ALL' OR zone_type = '${zone_type:raw}')",
-          "format": "table",
-          "refId": "A",
           "datasource": {
-            "type": "postgres",
+            "type": "grafana-postgresql-datasource",
             "uid": "Staging-Postgres"
-          }
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH m AS (SELECT month_start::timestamp AS time, 100.0 * sum(temp_breaches) / nullif(sum(readings), 0) AS v,\n                              sum(shipments_with_excursion) AS se, sum(shipments_monitored) AS sm\n                       FROM mart.p3_vehicle_month WHERE $__timeFilter(month_start) AND carrier_name IN (${carrier:singlequote}) AND transport_mode IN (${mode:singlequote})\n                       GROUP BY 1 HAVING sum(readings) >= 200),\n            d AS (SELECT *, v - lag(v) OVER (ORDER BY time) AS dv FROM m),\n            l AS (SELECT * FROM d ORDER BY time DESC LIMIT 1)\n            SELECT time, round(v::numeric, 2) AS value,\n                   (SELECT to_char(time, 'Mon YYYY') || ' · ' || se || ' of ' || sm || ' shipments hit · ' || CASE WHEN dv IS NULL THEN 'no prior period' WHEN abs(dv) < 0.05 THEN 'no change' WHEN dv >= 0 THEN '▲ ' || round(abs(dv)::numeric, 1) || ' pts' ELSE '▼ ' || round(abs(dv)::numeric, 1) || ' pts' END\n                    FROM l) AS metric\n            FROM d ORDER BY 1",
+          "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#FCD34D"
-          },
-          "displayName": "ZONE READINGS OUTSIDE RANGE",
           "unit": "percent",
-          "decimals": 3
+          "decimals": 2,
+          "noValue": "–",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#41D4CF",
+                "value": null
+              },
+              {
+                "color": "#E3B26B",
+                "value": 2
+              },
+              {
+                "color": "#E8806F",
+                "value": 10
+              }
+            ]
+          }
         },
         "overrides": []
       },
       "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "vertical",
-        "textMode": "value",
-        "wideLayout": false,
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -451,56 +278,76 @@
           "fields": "",
           "values": false
         },
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "showPercentChange": false,
         "text": {
-          "titleSize": 13,
-          "valueSize": 44
+          "titleSize": 11,
+          "valueSize": 34
         }
       }
     },
     {
       "id": 3,
       "type": "stat",
-      "title": "ZONE EXCURSION HOURS",
-      "description": "Estimated hours the selected warehouse zones spent outside their storage range (each breach reading counts for the time since the device's previous reading). Data: mart.p3_zone_month.",
+      "title": "Cold-room breach rate",
+      "description": "Warehouse zone sensor readings outside the zone's range. Worst zone = highest rate over the window.",
       "datasource": {
-        "type": "postgres",
+        "type": "grafana-postgresql-datasource",
         "uid": "Staging-Postgres"
       },
       "gridPos": {
         "x": 6,
-        "y": 3,
+        "y": 2,
         "w": 6,
         "h": 5
       },
       "targets": [
         {
-          "rawSql": "SELECT COALESCE(round(SUM(excursion_hours)::numeric, 1), 0)::float AS \"value\" FROM mart.p3_zone_month WHERE ('${warehouse:raw}' = 'ALL' OR wh_id = '${warehouse:raw}') AND ('${zone_type:raw}' = 'ALL' OR zone_type = '${zone_type:raw}')",
-          "format": "table",
-          "refId": "A",
           "datasource": {
-            "type": "postgres",
+            "type": "grafana-postgresql-datasource",
             "uid": "Staging-Postgres"
-          }
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH m AS (SELECT month_start::timestamp AS time, 100.0 * sum(temp_breaches) / nullif(sum(readings), 0) AS v\n                       FROM mart.p3_zone_month WHERE $__timeFilter(month_start) AND wh_id IN (${warehouse:singlequote}) AND zone_type IN (${zone_type:singlequote}) AND zone_id IN (${zone:singlequote})\n                       GROUP BY 1 HAVING sum(readings) >= 200),\n            d AS (SELECT *, v - lag(v) OVER (ORDER BY time) AS dv FROM m),\n            l AS (SELECT * FROM d ORDER BY time DESC LIMIT 1),\n            w AS (SELECT zone_id, 100.0 * sum(temp_breaches) / nullif(sum(readings), 0) AS r FROM mart.p3_zone_month\n                  WHERE $__timeFilter(month_start) AND wh_id IN (${warehouse:singlequote}) AND zone_type IN (${zone_type:singlequote}) AND zone_id IN (${zone:singlequote}) GROUP BY 1 HAVING sum(readings) >= 50\n                  ORDER BY 2 DESC NULLS LAST LIMIT 1)\n            SELECT time, round(v::numeric, 2) AS value,\n                   (SELECT CASE WHEN dv IS NULL THEN 'no prior period' WHEN abs(dv) < 0.05 THEN 'no change' WHEN dv >= 0 THEN '▲ ' || round(abs(dv)::numeric, 1) || ' pts' ELSE '▼ ' || round(abs(dv)::numeric, 1) || ' pts' END || coalesce(' · worst zone ' || (SELECT zone_id || ' ' || round(r::numeric, 1) || '%'\n                                                                          FROM w), '') FROM l) AS metric\n            FROM d ORDER BY 1",
+          "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
+          "unit": "percent",
+          "decimals": 2,
+          "noValue": "–",
           "color": {
-            "mode": "fixed",
-            "fixedColor": "#FCA5A5"
+            "mode": "thresholds"
           },
-          "displayName": "ZONE EXCURSION HOURS",
-          "unit": "h"
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#41D4CF",
+                "value": null
+              },
+              {
+                "color": "#E3B26B",
+                "value": 1
+              },
+              {
+                "color": "#E8806F",
+                "value": 3
+              }
+            ]
+          }
         },
         "overrides": []
       },
       "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "vertical",
-        "textMode": "value",
-        "wideLayout": false,
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -508,56 +355,76 @@
           "fields": "",
           "values": false
         },
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "showPercentChange": false,
         "text": {
-          "titleSize": 13,
-          "valueSize": 44
+          "titleSize": 11,
+          "valueSize": 34
         }
       }
     },
     {
       "id": 4,
       "type": "stat",
-      "title": "SHIPMENTS WITH A TEMPERATURE EXCURSION",
-      "description": "Shipments whose in-transit logger recorded at least one reading outside the medicine's storage range, for the carrier selected. Data: mart.p3_batch_trace.",
+      "title": "Shipments with an excursion",
+      "description": "Monitored shipments with at least one temperature breach, latest dispatch month.",
       "datasource": {
-        "type": "postgres",
+        "type": "grafana-postgresql-datasource",
         "uid": "Staging-Postgres"
       },
       "gridPos": {
         "x": 12,
-        "y": 3,
+        "y": 2,
         "w": 6,
         "h": 5
       },
       "targets": [
         {
-          "rawSql": "SELECT COUNT(*) FILTER (WHERE temp_breach_count > 0)::float AS \"value\" FROM mart.p3_batch_trace WHERE ('${carrier:raw}' = 'ALL' OR carrier_name = '${carrier:raw}')",
-          "format": "table",
-          "refId": "A",
           "datasource": {
-            "type": "postgres",
+            "type": "grafana-postgresql-datasource",
             "uid": "Staging-Postgres"
-          }
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH m AS (SELECT date_trunc('month', dispatch_date)::timestamp AS time,\n                              100.0 * count(*) FILTER (WHERE temp_breach_count > 0) / nullif(count(*), 0) AS v,\n                              count(*) FILTER (WHERE temp_breach_count > 0) AS n, count(*) AS tot,\n                              coalesce(sum(value_at_risk_usd) FILTER (WHERE temp_breach_count > 0), 0) AS var\n                       FROM mart.p3_excursions WHERE $__timeFilter(dispatch_date) AND carrier_name IN (${carrier:singlequote}) AND transport_mode IN (${mode:singlequote}) GROUP BY 1),\n            l AS (SELECT * FROM m ORDER BY time DESC LIMIT 1)\n            SELECT time, round(v::numeric, 1) AS value,\n                   (SELECT n || ' of ' || tot || ' shipments · $' || to_char(var, 'FM999,999,990') || ' at risk' FROM l) AS metric\n            FROM m ORDER BY 1",
+          "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "noValue": "–",
           "color": {
-            "mode": "fixed",
-            "fixedColor": "#FCA5A5"
+            "mode": "thresholds"
           },
-          "displayName": "SHIPMENTS WITH A TEMPERATURE EXCURSION",
-          "unit": "short"
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#41D4CF",
+                "value": null
+              },
+              {
+                "color": "#E3B26B",
+                "value": 5
+              },
+              {
+                "color": "#E8806F",
+                "value": 15
+              }
+            ]
+          }
         },
         "overrides": []
       },
       "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "vertical",
-        "textMode": "value",
-        "wideLayout": false,
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -565,56 +432,69 @@
           "fields": "",
           "values": false
         },
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "showPercentChange": false,
         "text": {
-          "titleSize": 13,
-          "valueSize": 44
+          "titleSize": 11,
+          "valueSize": 34
         }
       }
     },
     {
       "id": 5,
       "type": "stat",
-      "title": "VALUE AT RISK (EXCURSION SHIPMENTS)",
-      "description": "Wholesale value of the received stock on shipments that had a temperature excursion in transit, for the carrier selected. Data: mart.p3_carrier_month.",
+      "title": "Hours outside range",
+      "description": "Estimated hours spent outside the safe range (cold rooms + vehicles), latest month.",
       "datasource": {
-        "type": "postgres",
+        "type": "grafana-postgresql-datasource",
         "uid": "Staging-Postgres"
       },
       "gridPos": {
         "x": 18,
-        "y": 3,
+        "y": 2,
         "w": 6,
         "h": 5
       },
       "targets": [
         {
-          "rawSql": "SELECT COALESCE(round(SUM(value_at_risk_usd)::numeric, 2), 0)::float AS \"value\" FROM mart.p3_carrier_month WHERE ('${carrier:raw}' = 'ALL' OR carrier_name = '${carrier:raw}')",
-          "format": "table",
-          "refId": "A",
           "datasource": {
-            "type": "postgres",
+            "type": "grafana-postgresql-datasource",
             "uid": "Staging-Postgres"
-          }
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH z AS (SELECT month_start::timestamp AS t, sum(excursion_hours) AS h, sum(readings) AS r\n                       FROM mart.p3_zone_month WHERE $__timeFilter(month_start) AND wh_id IN (${warehouse:singlequote}) AND zone_type IN (${zone_type:singlequote}) AND zone_id IN (${zone:singlequote}) GROUP BY 1),\n            v AS (SELECT month_start::timestamp AS t, sum(excursion_hours) AS h, sum(readings) AS r\n                  FROM mart.p3_vehicle_month WHERE $__timeFilter(month_start) AND carrier_name IN (${carrier:singlequote}) AND transport_mode IN (${mode:singlequote}) GROUP BY 1),\n            m AS (SELECT coalesce(z.t, v.t) AS time, coalesce(z.h, 0) AS zh, coalesce(v.h, 0) AS vh\n                  FROM z FULL JOIN v ON v.t = z.t WHERE coalesce(z.r, 0) + coalesce(v.r, 0) >= 200),\n            d AS (SELECT *, zh + vh AS tot, (zh + vh) - lag(zh + vh) OVER (ORDER BY time) AS dv FROM m),\n            l AS (SELECT * FROM d ORDER BY time DESC LIMIT 1)\n            SELECT time, round(tot::numeric, 1) AS value,\n                   (SELECT 'rooms ' || round(zh::numeric) || ' h · vehicles ' || round(vh::numeric) || ' h · '\n                           || CASE WHEN dv IS NULL THEN 'no prior period' WHEN abs(dv) < 0.05 THEN 'no change' WHEN dv >= 0 THEN '▲ ' || round(abs(dv)::numeric, 1) || ' h' ELSE '▼ ' || round(abs(dv)::numeric, 1) || ' h' END FROM l) AS metric\n            FROM d ORDER BY 1",
+          "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
+          "unit": "suffix: h",
+          "decimals": 1,
+          "noValue": "–",
           "color": {
             "mode": "fixed",
-            "fixedColor": "#FCA5A5"
+            "fixedColor": "#77EBE0"
           },
-          "displayName": "VALUE AT RISK (EXCURSION SHIPMENTS)",
-          "unit": "currencyUSD"
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#77EBE0",
+                "value": null
+              }
+            ]
+          }
         },
         "overrides": []
       },
       "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "vertical",
-        "textMode": "value",
-        "wideLayout": false,
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -622,191 +502,182 @@
           "fields": "",
           "values": false
         },
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "showPercentChange": false,
         "text": {
-          "titleSize": 13,
-          "valueSize": 44
+          "titleSize": 11,
+          "valueSize": 34
         }
       }
     },
     {
-      "id": 10,
-      "type": "status-history",
-      "title": "WAREHOUSE ZONE EXCURSION HEATMAP - % of readings outside the storage range, by month",
-      "description": "Each row is one monitored storage zone (cold rooms COLD, ambient AMB) and each column a month. Green = none or an isolated reading, yellow = repeated, orange = frequent, red = sustained loss of temperature control (3% or more of the month's readings). Data: mart.p3_zone_month.",
+      "id": 6,
+      "type": "table",
+      "title": "Cold-room heatmap · zone × 2-hour block of the day (all history)",
+      "description": "Each cell: % of the zone's sensor readings in that 2-hour block that were outside the zone's range. Zones sorted worst first.",
       "datasource": {
-        "type": "postgres",
+        "type": "grafana-postgresql-datasource",
         "uid": "Staging-Postgres"
       },
       "gridPos": {
         "x": 0,
-        "y": 8,
-        "w": 24,
-        "h": 12
-      },
-      "targets": [
-        {
-          "rawSql": "SELECT month_start AS time, zone_id AS metric, breach_pct AS value FROM mart.p3_zone_month WHERE ('${warehouse:raw}' = 'ALL' OR wh_id = '${warehouse:raw}') AND ('${zone_type:raw}' = 'ALL' OR zone_type = '${zone_type:raw}') ORDER BY 1, 2",
-          "format": "time_series",
-          "refId": "A",
-          "datasource": {
-            "type": "postgres",
-            "uid": "Staging-Postgres"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "decimals": 2,
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "#059669",
-                "value": null
-              },
-              {
-                "color": "#FCD34D",
-                "value": 0.8
-              },
-              {
-                "color": "#EA580C",
-                "value": 1.6
-              },
-              {
-                "color": "#DC2626",
-                "value": 3.0
-              }
-            ]
-          },
-          "custom": {
-            "fillOpacity": 85,
-            "lineWidth": 1
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "showValue": "never",
-        "rowHeight": 0.9,
-        "colWidth": 0.95,
-        "legend": {
-          "showLegend": true,
-          "placement": "bottom"
-        },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none"
-        }
-      }
-    },
-    {
-      "id": 11,
-      "type": "status-history",
-      "title": "IN-TRANSIT EXCURSIONS - % of trailer-logger readings outside the storage range, by carrier and month",
-      "description": "Each row is a carrier and transport mode, each column a month. Temperature or humidity outside the medicine range; green = none. The baseline period has no in-transit temperature excursions, so colour appears as the refreshes add them (yellow 0.1%+, orange 0.6%+, red 1.5%+). Data: mart.p3_vehicle_month.",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 20,
+        "y": 7,
         "w": 12,
         "h": 9
       },
       "targets": [
         {
-          "rawSql": "SELECT month_start AS time, vehicle_group AS metric, breach_pct AS value FROM mart.p3_vehicle_month WHERE ('${carrier:raw}' = 'ALL' OR carrier_name = '${carrier:raw}') ORDER BY 1, 2",
-          "format": "time_series",
-          "refId": "A",
           "datasource": {
-            "type": "postgres",
+            "type": "grafana-postgresql-datasource",
             "uid": "Staging-Postgres"
-          }
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT zone_id AS \"Zone\", round((100.0 * sum(temp_breaches) FILTER (WHERE hour_of_day IN (0, 1))\n               / nullif(sum(readings) FILTER (WHERE hour_of_day IN (0, 1)), 0))::numeric, 1) AS \"00h\" , round((100.0 * sum(temp_breaches) FILTER (WHERE hour_of_day IN (2, 3))\n               / nullif(sum(readings) FILTER (WHERE hour_of_day IN (2, 3)), 0))::numeric, 1) AS \"02h\" , round((100.0 * sum(temp_breaches) FILTER (WHERE hour_of_day IN (4, 5))\n               / nullif(sum(readings) FILTER (WHERE hour_of_day IN (4, 5)), 0))::numeric, 1) AS \"04h\" , round((100.0 * sum(temp_breaches) FILTER (WHERE hour_of_day IN (6, 7))\n               / nullif(sum(readings) FILTER (WHERE hour_of_day IN (6, 7)), 0))::numeric, 1) AS \"06h\" , round((100.0 * sum(temp_breaches) FILTER (WHERE hour_of_day IN (8, 9))\n               / nullif(sum(readings) FILTER (WHERE hour_of_day IN (8, 9)), 0))::numeric, 1) AS \"08h\" , round((100.0 * sum(temp_breaches) FILTER (WHERE hour_of_day IN (10, 11))\n               / nullif(sum(readings) FILTER (WHERE hour_of_day IN (10, 11)), 0))::numeric, 1) AS \"10h\" , round((100.0 * sum(temp_breaches) FILTER (WHERE hour_of_day IN (12, 13))\n               / nullif(sum(readings) FILTER (WHERE hour_of_day IN (12, 13)), 0))::numeric, 1) AS \"12h\" , round((100.0 * sum(temp_breaches) FILTER (WHERE hour_of_day IN (14, 15))\n               / nullif(sum(readings) FILTER (WHERE hour_of_day IN (14, 15)), 0))::numeric, 1) AS \"14h\" , round((100.0 * sum(temp_breaches) FILTER (WHERE hour_of_day IN (16, 17))\n               / nullif(sum(readings) FILTER (WHERE hour_of_day IN (16, 17)), 0))::numeric, 1) AS \"16h\" , round((100.0 * sum(temp_breaches) FILTER (WHERE hour_of_day IN (18, 19))\n               / nullif(sum(readings) FILTER (WHERE hour_of_day IN (18, 19)), 0))::numeric, 1) AS \"18h\" , round((100.0 * sum(temp_breaches) FILTER (WHERE hour_of_day IN (20, 21))\n               / nullif(sum(readings) FILTER (WHERE hour_of_day IN (20, 21)), 0))::numeric, 1) AS \"20h\" , round((100.0 * sum(temp_breaches) FILTER (WHERE hour_of_day IN (22, 23))\n               / nullif(sum(readings) FILTER (WHERE hour_of_day IN (22, 23)), 0))::numeric, 1) AS \"22h\" \n        FROM mart.p3_zone_hour WHERE wh_id IN (${warehouse:singlequote}) AND zone_type IN (${zone_type:singlequote}) AND zone_id IN (${zone:singlequote})\n        GROUP BY zone_id, zone_type ORDER BY 100.0 * sum(temp_breaches) / nullif(sum(readings), 0) DESC NULLS LAST, 1",
+          "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percent",
-          "decimals": 2,
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
+          "noValue": "–",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false,
+            "filterable": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Zone"
+            },
+            "properties": [
               {
-                "color": "#059669",
-                "value": null
-              },
-              {
-                "color": "#FCD34D",
-                "value": 0.1
-              },
-              {
-                "color": "#EA580C",
-                "value": 0.6
-              },
-              {
-                "color": "#DC2626",
-                "value": 1.5
+                "id": "custom.width",
+                "value": 128
               }
             ]
           },
-          "custom": {
-            "fillOpacity": 85,
-            "lineWidth": 1
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^\\d\\dh$"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 58
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#1F2B2D",
+                      "value": null
+                    },
+                    {
+                      "color": "#4A3A31",
+                      "value": 0.01
+                    },
+                    {
+                      "color": "#7A4A36",
+                      "value": 1
+                    },
+                    {
+                      "color": "#A9583D",
+                      "value": 3
+                    },
+                    {
+                      "color": "#D46C4E",
+                      "value": 10
+                    },
+                    {
+                      "color": "#F08F6F",
+                      "value": 25
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.align",
+                "value": "center"
+              },
+              {
+                "id": "unit",
+                "value": "none"
+              }
+            ]
           }
-        },
-        "overrides": []
+        ]
       },
       "options": {
-        "showValue": "never",
-        "rowHeight": 0.9,
-        "colWidth": 0.95,
-        "legend": {
-          "showLegend": true,
-          "placement": "bottom"
-        },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none"
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
         }
       }
     },
     {
-      "id": 12,
-      "type": "status-history",
-      "title": "IN-TRANSIT HANDLING - shock events (2.5 g or more) per 1,000 logger readings, by carrier and quarter",
-      "description": "How roughly each carrier and mode handled the cargo: impacts of 2.5 g or more recorded by the trailer logger per 1,000 readings, by quarter. Green = typical, yellow/orange/red = the roughest quarters (relative ranking across carriers). Data: mart.p3_vehicle_month.",
+      "id": 7,
+      "type": "state-timeline",
+      "title": "In-transit heatmap · carrier / mode × month",
+      "description": "Each cell: % of vehicle readings outside range in that month. Blank = no monitored trips.",
       "datasource": {
-        "type": "postgres",
+        "type": "grafana-postgresql-datasource",
         "uid": "Staging-Postgres"
       },
       "gridPos": {
         "x": 12,
-        "y": 20,
+        "y": 7,
         "w": 12,
         "h": 9
       },
       "targets": [
         {
-          "rawSql": "SELECT date_trunc('quarter', month_start)::date AS time, vehicle_group AS metric, round((1000.0 * SUM(shock_events) / NULLIF(SUM(readings), 0))::numeric, 2)::float AS value FROM mart.p3_vehicle_month WHERE ('${carrier:raw}' = 'ALL' OR carrier_name = '${carrier:raw}') GROUP BY 1, 2 ORDER BY 1, 2",
-          "format": "time_series",
-          "refId": "A",
           "datasource": {
-            "type": "postgres",
+            "type": "grafana-postgresql-datasource",
             "uid": "Staging-Postgres"
-          }
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT month_start::timestamp AS time, carrier_name || ' · ' || transport_mode AS metric,\n                     round((100.0 * sum(temp_breaches) / nullif(sum(readings), 0))::numeric, 1) AS value\n              FROM mart.p3_vehicle_month WHERE $__timeFilter(month_start) AND carrier_name IN (${carrier:singlequote}) AND transport_mode IN (${mode:singlequote}) GROUP BY 1, 2 ORDER BY 1",
+          "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "percent",
           "decimals": 1,
           "color": {
             "mode": "thresholds"
@@ -815,37 +686,45 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "#059669",
+                "color": "#1F2B2D",
                 "value": null
               },
               {
-                "color": "#FCD34D",
-                "value": 4.5
+                "color": "#4A3A31",
+                "value": 0.01
               },
               {
-                "color": "#EA580C",
-                "value": 5.5
+                "color": "#7A4A36",
+                "value": 1
               },
               {
-                "color": "#DC2626",
-                "value": 6.5
+                "color": "#A9583D",
+                "value": 3
+              },
+              {
+                "color": "#D46C4E",
+                "value": 10
+              },
+              {
+                "color": "#F08F6F",
+                "value": 25
               }
             ]
           },
           "custom": {
-            "fillOpacity": 85,
+            "fillOpacity": 90,
             "lineWidth": 1
           }
         },
         "overrides": []
       },
       "options": {
-        "showValue": "never",
-        "rowHeight": 0.9,
-        "colWidth": 0.95,
+        "showValue": "auto",
+        "mergeValues": false,
+        "alignValue": "center",
+        "rowHeight": 0.85,
         "legend": {
-          "showLegend": true,
-          "placement": "bottom"
+          "showLegend": false
         },
         "tooltip": {
           "mode": "single",
@@ -854,123 +733,63 @@
       }
     },
     {
-      "id": 13,
-      "type": "barchart",
-      "title": "WORST ZONES IN THE LATEST MONTH LOADED - hours outside the storage range (top 12)",
-      "description": "Ranks the monitored storage zones by estimated hours out of range in the most recent month in the mart, split by cold room and ambient room, for the warehouse and zone type selected. A zone far above its peers is a failing cold room or HVAC unit, and the ranking changes as each refresh adds a month. Data: mart.p3_zone_month.",
+      "id": 8,
+      "type": "timeseries",
+      "title": "Breach rate per month · cold rooms vs in transit",
+      "description": "Gaps = months with fewer than 200 sensor readings (not enough to compute a rate).",
       "datasource": {
-        "type": "postgres",
+        "type": "grafana-postgresql-datasource",
         "uid": "Staging-Postgres"
       },
       "gridPos": {
         "x": 0,
-        "y": 29,
+        "y": 16,
         "w": 12,
         "h": 8
       },
       "targets": [
         {
-          "rawSql": "SELECT zone_id AS \"Zone\", NULLIF(SUM(excursion_hours) FILTER (WHERE zone_type = 'COLD'), 0)::float AS \"Cold room\", NULLIF(SUM(excursion_hours) FILTER (WHERE zone_type = 'AMBIENT'), 0)::float AS \"Ambient room\" FROM mart.p3_zone_month WHERE ('${warehouse:raw}' = 'ALL' OR wh_id = '${warehouse:raw}') AND ('${zone_type:raw}' = 'ALL' OR zone_type = '${zone_type:raw}') AND month_start = (SELECT MAX(month_start) FROM mart.p3_zone_month) GROUP BY zone_id ORDER BY SUM(excursion_hours) DESC LIMIT 12",
-          "format": "table",
-          "refId": "A",
           "datasource": {
-            "type": "postgres",
+            "type": "grafana-postgresql-datasource",
             "uid": "Staging-Postgres"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "h",
-          "custom": {
-            "fillOpacity": 90,
-            "lineWidth": 0
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Cold room"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#38BDF8"
-                }
-              }
-            ]
           },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Ambient room"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#EA580C"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "orientation": "horizontal",
-        "stacking": "normal",
-        "showValue": "auto",
-        "barWidth": 0.7,
-        "groupWidth": 0.7,
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none"
-        }
-      }
-    },
-    {
-      "id": 14,
-      "type": "timeseries",
-      "title": "TEMPERATURE TRACE - latest readings of the selected zone vs its limits",
-      "description": "The most recent 1,500 staged readings of the zone chosen in the Zone filter, with the lower and upper storage limit. Data: stg.iot_streaming_data (updates as the stream loads).",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 29,
-        "w": 12,
-        "h": 8
-      },
-      "targets": [
-        {
-          "rawSql": "SELECT time, temp, lo, hi FROM (SELECT replace(replace(eventtimestamputc, 'T', ' '), 'Z', '')::timestamp AS time, temperaturec::float AS temp, storagemintempc::float AS lo, storagemaxtempc::float AS hi FROM stg.iot_streaming_data WHERE storagezoneid = '${zone}' ORDER BY 1 DESC LIMIT 1500) x ORDER BY 1",
+          "editorMode": "code",
           "format": "time_series",
-          "refId": "A",
-          "datasource": {
-            "type": "postgres",
-            "uid": "Staging-Postgres"
-          }
+          "rawQuery": true,
+          "rawSql": "WITH z AS (SELECT month_start::timestamp AS time, sum(temp_breaches) AS b, sum(readings) AS r FROM mart.p3_zone_month\n                   WHERE $__timeFilter(month_start) AND wh_id IN (${warehouse:singlequote}) AND zone_type IN (${zone_type:singlequote}) AND zone_id IN (${zone:singlequote}) GROUP BY 1),\n        v AS (SELECT month_start::timestamp AS time, sum(temp_breaches) AS b, sum(readings) AS r FROM mart.p3_vehicle_month\n              WHERE $__timeFilter(month_start) AND carrier_name IN (${carrier:singlequote}) AND transport_mode IN (${mode:singlequote}) GROUP BY 1)\n        SELECT coalesce(z.time, v.time) AS time,\n               CASE WHEN z.r >= 200 THEN 100.0 * z.b / z.r END AS \"Cold rooms\",\n               CASE WHEN v.r >= 200 THEN 100.0 * v.b / v.r END AS \"In transit\"\n        FROM z FULL JOIN v ON v.time = z.time ORDER BY 1",
+          "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "celsius",
+          "unit": "percent",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#77EBE0"
+          },
+          "min": 0,
           "custom": {
+            "drawStyle": "line",
             "lineWidth": 2,
             "fillOpacity": 0,
-            "showPoints": "never",
-            "spanNulls": true
+            "gradientMode": "none",
+            "showPoints": "always",
+            "pointSize": 6,
+            "spanNulls": false,
+            "barAlignment": 0,
+            "lineInterpolation": "linear",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "insertNulls": false
           },
           "decimals": 1
         },
@@ -978,18 +797,14 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "temp"
+              "options": "Cold rooms"
             },
             "properties": [
-              {
-                "id": "displayName",
-                "value": "Temperature"
-              },
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#38BDF8"
+                  "fixedColor": "#77EBE0"
                 }
               }
             ]
@@ -997,57 +812,14 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "lo"
+              "options": "In transit"
             },
             "properties": [
-              {
-                "id": "displayName",
-                "value": "Lower limit"
-              },
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#059669"
-                }
-              },
-              {
-                "id": "custom.lineStyle",
-                "value": {
-                  "fill": "dash",
-                  "dash": [
-                    8,
-                    8
-                  ]
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "hi"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Upper limit"
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#DC2626"
-                }
-              },
-              {
-                "id": "custom.lineStyle",
-                "value": {
-                  "fill": "dash",
-                  "dash": [
-                    8,
-                    8
-                  ]
+                  "fixedColor": "#1692BF"
                 }
               }
             ]
@@ -1067,33 +839,38 @@
       }
     },
     {
-      "id": 20,
-      "type": "table",
-      "title": "LIVE EXCURSION ALERTS - latest 25 raised by the micro-batch validator",
-      "description": "Readings recomputed outside the storage range (or shock >= 2.5 g) as the stream loads. Severity: Critical = 3 C or more outside the range or shock 3.5 g or more. Data: ops.iot_alerts.",
+      "id": 9,
+      "type": "bargauge",
+      "title": "Breach rate by carrier / mode · ranked",
+      "description": "Vehicle readings out of range over the window, coloured on the same heat scale.",
       "datasource": {
-        "type": "postgres",
+        "type": "grafana-postgresql-datasource",
         "uid": "Staging-Postgres"
       },
       "gridPos": {
-        "x": 0,
-        "y": 37,
-        "w": 15,
-        "h": 9
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
       },
       "targets": [
         {
-          "rawSql": "SELECT raised_at AS \"Raised\", severity AS \"Severity\", breach_type AS \"Breach\", device_id AS \"Device\", COALESCE(zone_id, shipment_id) AS \"Zone / Shipment\", temperature_c::float AS \"Temp (C)\", limit_min_c::float AS \"Min\", limit_max_c::float AS \"Max\", excursion_c::float AS \"Outside by (C)\", shock_g::float AS \"Shock (g)\", event_ts AS \"Event time\" FROM ops.iot_alerts ORDER BY alert_id DESC LIMIT 25",
-          "format": "table",
-          "refId": "A",
           "datasource": {
-            "type": "postgres",
+            "type": "grafana-postgresql-datasource",
             "uid": "Staging-Postgres"
-          }
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT carrier_name || ' · ' || transport_mode AS \"Carrier · mode\",\n               round((100.0 * sum(temp_breaches) / nullif(sum(readings), 0))::numeric, 2) AS \"Breach %\"\n        FROM mart.p3_vehicle_month WHERE $__timeFilter(month_start) AND carrier_name IN (${carrier:singlequote}) AND transport_mode IN (${mode:singlequote})\n        GROUP BY 1 HAVING sum(readings) >= 200 ORDER BY 2 DESC",
+          "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
           "color": {
             "mode": "thresholds"
           },
@@ -1101,275 +878,135 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "text",
+                "color": "#1F2B2D",
                 "value": null
-              }
-            ]
-          },
-          "custom": {
-            "align": "auto",
-            "cellOptions": {
-              "type": "auto"
-            }
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Severity"
-            },
-            "properties": [
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-text"
-                }
               },
               {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "Critical": {
-                        "color": "#DC2626",
-                        "index": 0,
-                        "text": "Critical"
-                      },
-                      "Warning": {
-                        "color": "#FCD34D",
-                        "index": 1,
-                        "text": "Warning"
-                      }
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Outside by (C)"
-            },
-            "properties": [
+                "color": "#4A3A31",
+                "value": 0.01
+              },
               {
-                "id": "unit",
-                "value": "celsius"
+                "color": "#7A4A36",
+                "value": 1
+              },
+              {
+                "color": "#A9583D",
+                "value": 3
+              },
+              {
+                "color": "#D46C4E",
+                "value": 10
+              },
+              {
+                "color": "#F08F6F",
+                "value": 25
               }
             ]
           }
-        ]
+        },
+        "overrides": []
       },
       "options": {
-        "showHeader": true,
-        "cellHeight": "sm"
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "valueMode": "text",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": true
+        },
+        "namePlacement": "left",
+        "sizing": "manual",
+        "minVizHeight": 18,
+        "maxVizHeight": 26,
+        "minVizWidth": 8
       }
     },
     {
-      "id": 21,
+      "id": 10,
       "type": "table",
-      "title": "MICRO-BATCH STREAM - latest 10 batches",
-      "description": "Each row is one micro-batch pulled from the sensor feed: rows loaded, rejected by validation, recomputed breaches and alerts raised. Data: ops.iot_validation_log.",
+      "title": "Excursion alerts & batch trace · worst first",
+      "description": "Monitored shipments with at least one temperature breach. Click a medicine to see its stock position.",
       "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "gridPos": {
-        "x": 15,
-        "y": 37,
-        "w": 9,
-        "h": 9
-      },
-      "targets": [
-        {
-          "rawSql": "SELECT processed_at AS \"Processed\", rows_read AS \"Read\", rows_loaded AS \"Loaded\", rows_rejected AS \"Rejected\", temp_breaches AS \"Temp breaches\", shock_events AS \"Shock\", flag_mismatches AS \"Flag mismatch\", alerts_raised AS \"Alerts\", avg_latency_sec::float AS \"Device latency (s)\" FROM ops.iot_validation_log ORDER BY processed_at DESC LIMIT 10",
-          "format": "table",
-          "refId": "A",
-          "datasource": {
-            "type": "postgres",
-            "uid": "Staging-Postgres"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          },
-          "custom": {
-            "align": "auto",
-            "cellOptions": {
-              "type": "auto"
-            }
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Rejected"
-            },
-            "properties": [
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-background",
-                  "mode": "gradient"
-                }
-              },
-              {
-                "id": "thresholds",
-                "value": {
-                  "mode": "absolute",
-                  "steps": [
-                    {
-                      "color": "text",
-                      "value": null
-                    },
-                    {
-                      "color": "#EA580C",
-                      "value": 1
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Alerts"
-            },
-            "properties": [
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-background",
-                  "mode": "gradient"
-                }
-              },
-              {
-                "id": "thresholds",
-                "value": {
-                  "mode": "absolute",
-                  "steps": [
-                    {
-                      "color": "text",
-                      "value": null
-                    },
-                    {
-                      "color": "#FCD34D",
-                      "value": 1
-                    },
-                    {
-                      "color": "#DC2626",
-                      "value": 20
-                    }
-                  ]
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "showHeader": true,
-        "cellHeight": "sm"
-      }
-    },
-    {
-      "id": 22,
-      "type": "table",
-      "title": "WORST SHIPMENT EXCURSIONS - top 25 by degrees outside the range",
-      "description": "Shipments with a temperature excursion or shock event, worst first, for the carrier selected. Excursion status: Minor = under 3 C outside, Major = 3 C or more. Data: mart.p3_excursions.",
-      "datasource": {
-        "type": "postgres",
+        "type": "grafana-postgresql-datasource",
         "uid": "Staging-Postgres"
       },
       "gridPos": {
         "x": 0,
-        "y": 46,
+        "y": 24,
         "w": 24,
-        "h": 10
+        "h": 9
       },
       "targets": [
         {
-          "rawSql": "SELECT shipment_id AS \"Shipment\", dispatch_date AS \"Dispatched\", carrier_name AS \"Carrier\", transport_mode AS \"Mode\", wh_name AS \"Destination\", medicine AS \"Medicine\", temp_breach_count AS \"Temp breaches\", max_excursion_c::float AS \"Max outside by (C)\", excursion_hours::float AS \"Excursion hours\", shock_event_count AS \"Shock events\", cold_chain_status AS \"Status\", CASE WHEN otif = 1 THEN 'Y' ELSE 'N' END AS \"OTIF\", value_at_risk_usd::float AS \"Value at risk ($)\" FROM mart.p3_excursions WHERE ('${carrier:raw}' = 'ALL' OR carrier_name = '${carrier:raw}') ORDER BY max_excursion_c DESC, shock_event_count DESC LIMIT 25",
-          "format": "table",
-          "refId": "A",
           "datasource": {
-            "type": "postgres",
+            "type": "grafana-postgresql-datasource",
             "uid": "Staging-Postgres"
-          }
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT to_char(dispatch_date, 'YYYY-MM-DD') AS \"Dispatched\", shipment_id AS \"Shipment\",\n               carrier_name AS \"Carrier\", transport_mode AS \"Mode\", medicine AS \"Medicine\",\n               production_batch_id AS \"Batch\", wh_name AS \"Destination\", temp_breach_count AS \"Breach readings\",\n               round(max_excursion_c::numeric, 1) AS \"Max excursion °C\", round(excursion_hours::numeric, 1) AS \"Hours out\",\n               round(value_at_risk_usd::numeric) AS \"Value at risk\",\n               CASE WHEN max_excursion_c >= 5 THEN 'Quarantine batch'\n                    WHEN max_excursion_c >= 2 THEN 'QA investigation' ELSE 'Monitor' END AS \"Action\"\n        FROM mart.p3_excursions\n        WHERE temp_breach_count > 0 AND $__timeFilter(dispatch_date) AND carrier_name IN (${carrier:singlequote}) AND transport_mode IN (${mode:singlequote}) AND medicine IN (${medicine:singlequote})\n        ORDER BY max_excursion_c DESC NULLS LAST, value_at_risk_usd DESC LIMIT 200",
+          "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          },
+          "noValue": "–",
           "custom": {
             "align": "auto",
             "cellOptions": {
               "type": "auto"
-            }
+            },
+            "inspect": false,
+            "filterable": false
           }
         },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "Status"
+              "options": "Dispatched"
             },
             "properties": [
               {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-text"
-                }
+                "id": "custom.width",
+                "value": 105
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Shipment"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 160
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Carrier"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 215
               },
               {
-                "id": "mappings",
+                "id": "links",
                 "value": [
                   {
-                    "type": "value",
-                    "options": {
-                      "Major excursion": {
-                        "color": "#DC2626",
-                        "index": 0,
-                        "text": "Major excursion"
-                      },
-                      "Minor excursion": {
-                        "color": "#FCD34D",
-                        "index": 1,
-                        "text": "Minor excursion"
-                      },
-                      "Compliant": {
-                        "color": "#059669",
-                        "index": 2,
-                        "text": "Compliant"
-                      }
-                    }
+                    "title": "Open carrier scorecard",
+                    "url": "/d/bi-carrier-otif/?var-carrier=${__value.raw}&${__url_time_range}",
+                    "targetBlank": false
                   }
                 ]
               }
@@ -1378,93 +1015,166 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Max outside by (C)"
+              "options": "Mode"
             },
             "properties": [
               {
-                "id": "unit",
-                "value": "celsius"
+                "id": "custom.width",
+                "value": 135
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "Value at risk ($)"
+              "options": "Medicine"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 140
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open stock position in 360° view",
+                    "url": "/d/bi-inventory-360/?var-medicine=${__value.raw}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Batch"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 160
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Destination"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 215
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Breach readings"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 125
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Max excursion °C"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 135
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#8A9A9E",
+                      "value": null
+                    },
+                    {
+                      "color": "#E3B26B",
+                      "value": 2
+                    },
+                    {
+                      "color": "#E8806F",
+                      "value": 5
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Hours out"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value at risk"
             },
             "properties": [
               {
                 "id": "unit",
                 "value": "currencyUSD"
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "showHeader": true,
-        "cellHeight": "sm"
-      }
-    },
-    {
-      "id": 23,
-      "type": "table",
-      "title": "END-TO-END TRACEABILITY - production batch to shipment, vehicle logger and warehouse lots",
-      "description": "Follow a production batch through the chain: manufacturing order and plant, the shipments that carried it, carrier, destination, warehouse lots received, and what the vehicle logger recorded. Type part of a batch id (e.g. B26 or PLT02) in the Batch filter; empty shows the shipments with excursions first. Data: mart.p3_batch_trace.",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 56,
-        "w": 24,
-        "h": 10
-      },
-      "targets": [
-        {
-          "rawSql": "SELECT production_batch_id AS \"Batch\", manufacturing_order_id AS \"Mfg order\", plant_id AS \"Plant\", medicine AS \"Medicine\", shipment_id AS \"Shipment\", carrier_name AS \"Carrier\", wh_name AS \"Destination\", dispatch_date AS \"Dispatched\", delivery_date AS \"Delivered\", lots_received AS \"Lots\", reading_count AS \"Logger readings\", temp_breach_count AS \"Temp breaches\", shock_event_count AS \"Shock\", cold_chain_status AS \"Cold chain\", CASE WHEN otif = 1 THEN 'Y' ELSE 'N' END AS \"OTIF\" FROM mart.p3_batch_trace WHERE production_batch_id ILIKE '%${batch}%' ORDER BY temp_breach_count DESC, shock_event_count DESC, dispatch_date DESC LIMIT 50",
-          "format": "table",
-          "refId": "A",
-          "datasource": {
-            "type": "postgres",
-            "uid": "Staging-Postgres"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
+              },
               {
-                "color": "text",
-                "value": null
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 110
               }
             ]
           },
-          "custom": {
-            "align": "auto",
-            "cellOptions": {
-              "type": "auto"
-            }
-          }
-        },
-        "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "Cold chain"
+              "options": "Action"
             },
             "properties": [
               {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-text"
-                }
+                "id": "custom.width",
+                "value": 150
               },
               {
                 "id": "mappings",
@@ -1472,29 +1182,27 @@
                   {
                     "type": "value",
                     "options": {
-                      "Major excursion": {
-                        "color": "#DC2626",
-                        "index": 0,
-                        "text": "Major excursion"
+                      "Quarantine batch": {
+                        "color": "#E8806F",
+                        "index": 0
                       },
-                      "Minor excursion": {
-                        "color": "#FCD34D",
-                        "index": 1,
-                        "text": "Minor excursion"
+                      "QA investigation": {
+                        "color": "#E3B26B",
+                        "index": 1
                       },
-                      "Compliant": {
-                        "color": "#059669",
-                        "index": 2,
-                        "text": "Compliant"
-                      },
-                      "Unmonitored": {
-                        "color": "#CBD5E1",
-                        "index": 3,
-                        "text": "Unmonitored"
+                      "Monitor": {
+                        "color": "#8A9A9E",
+                        "index": 2
                       }
                     }
                   }
                 ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
               }
             ]
           }
@@ -1502,7 +1210,26 @@
       },
       "options": {
         "showHeader": true,
-        "cellHeight": "sm"
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 24,
+        "h": 2
+      },
+      "options": {
+        "mode": "html",
+        "content": "<div style='opacity:.6;font-size:11px;line-height:1.5'>Breach = sensor reading outside the medicine's (vehicle) or zone's (cold room) temperature range · Hours out = time-weighted estimate between readings · Actions: max excursion ≥ 5 °C quarantine the batch, ≥ 2 °C QA investigation, otherwise monitor · Zone filters apply to cold-room panels, carrier / mode / medicine to in-transit panels · Source: mart.p3_zone_hour, p3_zone_month, p3_vehicle_month, p3_excursions</div>"
       }
     }
   ]

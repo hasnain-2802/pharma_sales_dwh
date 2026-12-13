@@ -22,3 +22,6 @@ profile.txt
 
 rabbit.py
 dedupe.sql
+
+data/backups/
+data/stream_feed/

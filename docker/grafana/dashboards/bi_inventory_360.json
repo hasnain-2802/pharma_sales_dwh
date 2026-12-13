@@ -1,0 +1,1613 @@
+{
+  "title": "360° Inventory Intelligence",
+  "uid": "bi-inventory-360",
+  "tags": [
+    "phase4",
+    "enterprise",
+    "bi",
+    "showcase"
+  ],
+  "timezone": "browser",
+  "refresh": "30s",
+  "editable": true,
+  "graphTooltip": 1,
+  "schemaVersion": 39,
+  "version": 1,
+  "fiscalYearStartMonth": 0,
+  "time": {
+    "from": "2026-01-24T00:00:00.000Z",
+    "to": "2026-05-31T00:00:00.000Z"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "10s",
+      "30s",
+      "1m",
+      "5m",
+      "15m"
+    ]
+  },
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [
+        "showcase"
+      ],
+      "targetBlank": false,
+      "title": "",
+      "type": "dashboards"
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "warehouse",
+        "label": "Warehouse",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "Staging-Postgres"
+        },
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "refresh": 2,
+        "sort": 1,
+        "query": "SELECT DISTINCT wh_name FROM mart.ent_wh_day ORDER BY 1",
+        "definition": "SELECT DISTINCT wh_name FROM mart.ent_wh_day ORDER BY 1",
+        "hide": 0
+      },
+      {
+        "name": "tclass",
+        "label": "Therapeutic class",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "Staging-Postgres"
+        },
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "refresh": 2,
+        "sort": 1,
+        "query": "SELECT DISTINCT therapeutic_class FROM mart.ent_med_month ORDER BY 1",
+        "definition": "SELECT DISTINCT therapeutic_class FROM mart.ent_med_month ORDER BY 1",
+        "hide": 0
+      },
+      {
+        "name": "cold",
+        "label": "Cold chain",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "Staging-Postgres"
+        },
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "refresh": 2,
+        "sort": 1,
+        "query": "SELECT DISTINCT cold_chain_flag FROM mart.ent_med_month ORDER BY 1",
+        "definition": "SELECT DISTINCT cold_chain_flag FROM mart.ent_med_month ORDER BY 1",
+        "hide": 0
+      },
+      {
+        "name": "medicine",
+        "label": "Medicine",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "Staging-Postgres"
+        },
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "refresh": 2,
+        "sort": 1,
+        "query": "SELECT DISTINCT med_name FROM mart.ent_med_month WHERE therapeutic_class IN (${tclass:singlequote}) AND cold_chain_flag IN (${cold:singlequote}) ORDER BY 1",
+        "definition": "SELECT DISTINCT med_name FROM mart.ent_med_month WHERE therapeutic_class IN (${tclass:singlequote}) AND cold_chain_flag IN (${cold:singlequote}) ORDER BY 1",
+        "hide": 0
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 2
+      },
+      "options": {
+        "mode": "html",
+        "content": "<div style='display:flex;justify-content:space-between;align-items:flex-end;padding:2px 4px 0 12px;border-left:3px solid #41D4CF'><div><div style='font-size:19px;font-weight:600;letter-spacing:.2px'>360° Inventory Intelligence</div><div style='opacity:.7;font-size:12px;margin-top:2px'>Where will we run short, lose stock to expiry or ship compromised product, and what do we do first? Supply · stock · demand · cold-chain risk in one view.</div></div><div style='opacity:.75;font-size:11px;text-align:right'>Tiles = latest simulated day · trend over the window<br>Click a warehouse or medicine in the tables to drill down</div></div>"
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Stock on hand",
+      "description": "Packs on hand across the network on the latest day every warehouse reported (value at the selected warehouses).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 2,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "Staging-Postgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH d AS (SELECT day::timestamp AS time, sum(stock_packs) AS v FROM mart.ent_net_day WHERE therapeutic_class IN (${tclass:singlequote}) AND cold_chain_flag IN (${cold:singlequote}) AND med_name IN (${medicine:singlequote}) AND $__timeFilter(day) AND day IN (SELECT day FROM mart.ent_wh_day WHERE stock_packs > 0 GROUP BY day HAVING count(*) >= (SELECT count(DISTINCT wh_id) FROM mart.ent_wh_day))\n                       GROUP BY 1),\n            l AS (SELECT time, v, (SELECT v FROM d d2 WHERE d2.time <= d.time - interval '30 days'\n                                   ORDER BY d2.time DESC LIMIT 1) AS p\n                  FROM d ORDER BY time DESC LIMIT 1),\n            sv AS (SELECT sum(stock_value_usd) AS s FROM mart.ent_position WHERE therapeutic_class IN (${tclass:singlequote}) AND cold_chain_flag IN (${cold:singlequote}) AND med_name IN (${medicine:singlequote}) AND wh_name IN (${warehouse:singlequote}))\n            SELECT time, v AS value,\n                   (SELECT '$' || to_char((SELECT s FROM sv) / 1e6, 'FM990.00') || 'M value · '\n                           || CASE WHEN 100.0 * (v - p) / nullif(p, 0) IS NULL THEN 'no prior period' WHEN abs(100.0 * (v - p) / nullif(p, 0)) < 0.05 THEN 'no change' WHEN 100.0 * (v - p) / nullif(p, 0) >= 0 THEN '▲ ' || round(abs(100.0 * (v - p) / nullif(p, 0))::numeric, 1) || '%' ELSE '▼ ' || round(abs(100.0 * (v - p) / nullif(p, 0))::numeric, 1) || '%' END || ' vs 30 d ago' FROM l) AS metric\n            FROM d ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "–",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#77EBE0"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#77EBE0",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "showPercentChange": false,
+        "text": {
+          "titleSize": 11,
+          "valueSize": 34
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Days of cover",
+      "description": "Stock ÷ average daily outbound over the last 30 days. Under 14 d red, 14–30 amber, over 120 overstock.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 2,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "Staging-Postgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH d AS (SELECT day, CASE WHEN day IN (SELECT day FROM mart.ent_wh_day WHERE stock_packs > 0 GROUP BY day HAVING count(*) >= (SELECT count(DISTINCT wh_id) FROM mart.ent_wh_day)) THEN sum(stock_packs) END AS s, sum(outbound_packs) AS o\n                       FROM mart.ent_net_day WHERE therapeutic_class IN (${tclass:singlequote}) AND cold_chain_flag IN (${cold:singlequote}) AND med_name IN (${medicine:singlequote}) GROUP BY 1),\n            r AS (SELECT day, s / nullif(avg(o) OVER (ORDER BY day ROWS BETWEEN 29 PRECEDING AND CURRENT ROW), 0) AS v FROM d),\n            n AS (SELECT count(*) FILTER (WHERE risk_status = 'Stockout risk') AS so FROM mart.ent_position WHERE therapeutic_class IN (${tclass:singlequote}) AND cold_chain_flag IN (${cold:singlequote}) AND med_name IN (${medicine:singlequote}) AND wh_name IN (${warehouse:singlequote}))\n            SELECT day::timestamp AS time, round(v::numeric, 1) AS value,\n                   (SELECT 'healthy band 30–120 d · ' || so || ' position(s) under 14 d' FROM n) AS metric\n            FROM r WHERE $__timeFilter(day) AND v IS NOT NULL ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: d",
+          "decimals": 1,
+          "noValue": "–",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#E8806F",
+                "value": null
+              },
+              {
+                "color": "#E3B26B",
+                "value": 14
+              },
+              {
+                "color": "#41D4CF",
+                "value": 30
+              },
+              {
+                "color": "#1692BF",
+                "value": 120
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "showPercentChange": false,
+        "text": {
+          "titleSize": 11,
+          "valueSize": 34
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Supply ÷ demand · 30 d",
+      "description": "Packs released by manufacturing ÷ packs demanded (pharmacy + hospital), rolling 30 days. Under 0.8 the network is eating into stock; over 1.5 it is building excess.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 2,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "Staging-Postgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH d AS (SELECT day, sum(supply_released_packs) AS s, sum(total_demand_packs) AS dm FROM mart.ent_net_day WHERE therapeutic_class IN (${tclass:singlequote}) AND cold_chain_flag IN (${cold:singlequote}) AND med_name IN (${medicine:singlequote}) GROUP BY 1),\n            w AS (SELECT day, sum(s) OVER w AS s30, sum(dm) OVER w AS d30 FROM d\n                  WINDOW w AS (ORDER BY day ROWS BETWEEN 29 PRECEDING AND CURRENT ROW)),\n            l AS (SELECT * FROM w ORDER BY day DESC LIMIT 1)\n            SELECT day::timestamp AS time, round((s30 / nullif(d30, 0))::numeric, 2) AS value,\n                   (SELECT 'supply ' || to_char(s30, 'FM999,999,990') || ' · demand ' || to_char(d30, 'FM999,999,990')\n                           || ' packs' FROM l) AS metric\n            FROM w WHERE $__timeFilter(day) ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 2,
+          "noValue": "–",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#E8806F",
+                "value": null
+              },
+              {
+                "color": "#41D4CF",
+                "value": 0.8
+              },
+              {
+                "color": "#E3B26B",
+                "value": 1.5
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "showPercentChange": false,
+        "text": {
+          "titleSize": 11,
+          "valueSize": 34
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Positions needing action",
+      "description": "Warehouse × medicine positions with a status other than Healthy (see risk register below).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 2,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "Staging-Postgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT now() AS time, count(*) FILTER (WHERE risk_status <> 'Healthy') AS value,\n                   '$' || to_char(coalesce(sum(near_expiry_value_usd), 0) / 1e3, 'FM999,990') || 'k near expiry · $'\n                   || to_char(coalesce(sum(value_at_risk_30d_usd), 0) / 1e3, 'FM999,990') || 'k cold-chain risk' AS metric\n            FROM mart.ent_position WHERE therapeutic_class IN (${tclass:singlequote}) AND cold_chain_flag IN (${cold:singlequote}) AND med_name IN (${medicine:singlequote}) AND wh_name IN (${warehouse:singlequote})",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "–",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#41D4CF",
+                "value": null
+              },
+              {
+                "color": "#E3B26B",
+                "value": 1
+              },
+              {
+                "color": "#E8806F",
+                "value": 10
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "showPercentChange": false,
+        "text": {
+          "titleSize": 11,
+          "valueSize": 34
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Supply vs demand · packs per week",
+      "description": "Bars: packs released by manufacturing. Line: pharmacy packs sold + hospital packs consumed. Supply arrives in batches, so compare bars with the line over several weeks.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "Staging-Postgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT date_trunc('week', day)::timestamp AS time, sum(supply_released_packs) AS \"Supply released\",\n               round(sum(total_demand_packs)) AS \"Demand\"\n        FROM mart.ent_net_day WHERE therapeutic_class IN (${tclass:singlequote}) AND cold_chain_flag IN (${cold:singlequote}) AND med_name IN (${medicine:singlequote}) AND $__timeFilter(day) GROUP BY 1 ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#77EBE0"
+          },
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "showPoints": "auto",
+            "pointSize": 6,
+            "spanNulls": true,
+            "barAlignment": 0,
+            "lineInterpolation": "linear",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "insertNulls": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Supply released"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#147884"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "bars"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 85
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Demand"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#77EBE0"
+                }
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "always"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Stock on hand vs near-expiry stock · packs per day",
+      "description": "Network closing stock, and the part of it that expires within 90 days. Gaps = days on which not every warehouse filed a snapshot.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 7,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "Staging-Postgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT day::timestamp AS time,\n               CASE WHEN day IN (SELECT day FROM mart.ent_wh_day WHERE stock_packs > 0 GROUP BY day HAVING count(*) >= (SELECT count(DISTINCT wh_id) FROM mart.ent_wh_day)) THEN sum(stock_packs) END AS \"Stock on hand\",\n               CASE WHEN day IN (SELECT day FROM mart.ent_wh_day WHERE stock_packs > 0 GROUP BY day HAVING count(*) >= (SELECT count(DISTINCT wh_id) FROM mart.ent_wh_day)) THEN sum(near_expiry_packs) END AS \"Near expiry (≤ 90 d)\"\n        FROM mart.ent_net_day WHERE therapeutic_class IN (${tclass:singlequote}) AND cold_chain_flag IN (${cold:singlequote}) AND med_name IN (${medicine:singlequote}) AND $__timeFilter(day) GROUP BY day ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#77EBE0"
+          },
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 6,
+            "spanNulls": false,
+            "barAlignment": 0,
+            "lineInterpolation": "linear",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "insertNulls": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Stock on hand"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#77EBE0"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Near expiry (≤ 90 d)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E3B26B"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 25
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "bargauge",
+      "title": "Positions by risk status · warehouse × medicine",
+      "description": "Each warehouse × medicine pair gets one status, in priority order: cold-chain hold → stockout → expiry → overstock → no movement → healthy.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "Staging-Postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) FILTER (WHERE risk_status = 'Cold-chain hold') AS \"Cold-chain hold\" , count(*) FILTER (WHERE risk_status = 'Stockout risk') AS \"Stockout risk\" , count(*) FILTER (WHERE risk_status = 'Expiry risk') AS \"Expiry risk\" , count(*) FILTER (WHERE risk_status = 'Overstock') AS \"Overstock\" , count(*) FILTER (WHERE risk_status = 'No movement') AS \"No movement\" , count(*) FILTER (WHERE risk_status = 'Healthy') AS \"Healthy\"  FROM mart.ent_position WHERE therapeutic_class IN (${tclass:singlequote}) AND cold_chain_flag IN (${cold:singlequote}) AND med_name IN (${medicine:singlequote}) AND wh_name IN (${warehouse:singlequote})",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#77EBE0"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#77EBE0",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cold-chain hold"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E8806F"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Stockout risk"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E8806F"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Expiry risk"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E3B26B"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Overstock"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#1692BF"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "No movement"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8A9A9E"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Healthy"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#41D4CF"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "valueMode": "text",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": true
+        },
+        "namePlacement": "left",
+        "sizing": "manual",
+        "minVizHeight": 18,
+        "maxVizHeight": 26,
+        "minVizWidth": 8
+      }
+    },
+    {
+      "id": 9,
+      "type": "bargauge",
+      "title": "Days of cover by warehouse · incl. in-transit",
+      "description": "(Stock + in-transit) ÷ average daily outbound for the selected medicines. Bar scale capped at 180 d.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 15,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "Staging-Postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT wh_name AS \"Warehouse\",\n               round((sum(stock_packs + coalesce(in_transit_packs, 0)) / nullif(sum(avg_daily_outbound), 0))::numeric, 1) AS \"Days\"\n        FROM mart.ent_position WHERE therapeutic_class IN (${tclass:singlequote}) AND cold_chain_flag IN (${cold:singlequote}) AND med_name IN (${medicine:singlequote}) AND wh_name IN (${warehouse:singlequote}) GROUP BY 1 ORDER BY 2",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: d",
+          "decimals": 1,
+          "min": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#E8806F",
+                "value": null
+              },
+              {
+                "color": "#E3B26B",
+                "value": 14
+              },
+              {
+                "color": "#41D4CF",
+                "value": 30
+              },
+              {
+                "color": "#1692BF",
+                "value": 120
+              }
+            ]
+          },
+          "max": 180
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "valueMode": "text",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": true
+        },
+        "namePlacement": "left",
+        "sizing": "manual",
+        "minVizHeight": 18,
+        "maxVizHeight": 26,
+        "minVizWidth": 8
+      }
+    },
+    {
+      "id": 10,
+      "type": "table",
+      "title": "Warehouse 360 · stock, flows, expiry and cold-chain risk per DC (flows = last 30 days)",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 24,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "Staging-Postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH a AS (SELECT max(day) AS d FROM mart.ent_wh_day),\n        w AS (SELECT wh_id, wh_name,\n                 max(stock_packs) FILTER (WHERE day = (SELECT d FROM a)) AS stock,\n                 max(utilisation_pct) FILTER (WHERE day = (SELECT d FROM a)) AS util,\n                 sum(inbound_received_packs) FILTER (WHERE day > (SELECT d FROM a) - interval '30 days') AS inbound,\n                 sum(outbound_packs) FILTER (WHERE day > (SELECT d FROM a) - interval '30 days') AS outbound,\n                 max(near_expiry_value_usd) FILTER (WHERE day = (SELECT d FROM a)) AS nev,\n                 sum(expired_packs) FILTER (WHERE day > (SELECT d FROM a) - interval '30 days') AS expired,\n                 100.0 * sum(zone_breaches) FILTER (WHERE day > (SELECT d FROM a) - interval '30 days')\n                       / nullif(sum(zone_readings) FILTER (WHERE day > (SELECT d FROM a) - interval '30 days'), 0) AS zb,\n                 sum(excursion_shipments) FILTER (WHERE day > (SELECT d FROM a) - interval '30 days') AS exc,\n                 sum(value_at_risk_usd) FILTER (WHERE day > (SELECT d FROM a) - interval '30 days') AS var\n              FROM mart.ent_wh_day WHERE wh_name IN (${warehouse:singlequote}) GROUP BY 1, 2),\n        r AS (SELECT wh_name, count(*) FILTER (WHERE risk_status <> 'Healthy') AS n,\n                     count(*) FILTER (WHERE risk_status = 'Stockout risk') AS so FROM mart.ent_position GROUP BY 1)\n        SELECT w.wh_name AS \"Warehouse\", w.stock AS \"Stock\", round(w.util::numeric, 1) AS \"Utilisation %\",\n               w.outbound AS \"Outbound 30 d\",\n               round((w.stock / nullif(w.outbound / 30.0, 0))::numeric, 1) AS \"Days of cover\",\n               round(w.nev::numeric) AS \"Near-expiry value\", w.expired AS \"Expired 30 d\",\n               round(w.zb::numeric, 2) AS \"Cold-room breach %\", w.exc AS \"Excursions\",\n               round(w.var::numeric) AS \"Value at risk\", coalesce(r.n, 0) AS \"Positions at risk\",\n               CASE WHEN w.exc > 0 THEN 'Quarantine excursion lots; QA review'\n                    WHEN coalesce(r.so, 0) > 0 THEN 'Expedite / transfer for ' || r.so || ' medicine(s)'\n                    WHEN w.util > 85 THEN 'Capacity: rebalance stock'\n                    WHEN w.nev > 0 THEN 'FEFO push on near-expiry lots' ELSE 'On track' END AS \"Action\"\n        FROM w LEFT JOIN r ON r.wh_name = w.wh_name ORDER BY \"Positions at risk\" DESC, 1",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "–",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false,
+            "filterable": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Warehouse"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 230
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Filter dashboard to this warehouse",
+                    "url": "/d/bi-inventory-360/?var-warehouse=${__value.raw}&var-tclass=$tclass&var-cold=$cold&var-medicine=$medicine&${__url_time_range}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Stock"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Outbound 30 d"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Days of cover"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 115
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#E8806F",
+                      "value": null
+                    },
+                    {
+                      "color": "#E3B26B",
+                      "value": 14
+                    },
+                    {
+                      "color": "#41D4CF",
+                      "value": 30
+                    },
+                    {
+                      "color": "#1692BF",
+                      "value": 120
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Utilisation %"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 115
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#8A9A9E",
+                      "value": null
+                    },
+                    {
+                      "color": "#E3B26B",
+                      "value": 85
+                    },
+                    {
+                      "color": "#E8806F",
+                      "value": 95
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cold-room breach %"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "custom.width",
+                "value": 150
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#8A9A9E",
+                      "value": null
+                    },
+                    {
+                      "color": "#E3B26B",
+                      "value": 1
+                    },
+                    {
+                      "color": "#E8806F",
+                      "value": 3
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value at risk"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "custom.width",
+                "value": 115
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#8A9A9E",
+                      "value": null
+                    },
+                    {
+                      "color": "#E8806F",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Near-expiry value"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "custom.width",
+                "value": 145
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Expired 30 d"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 110
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Excursions"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 95
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Positions at risk"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 135
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#8A9A9E",
+                      "value": null
+                    },
+                    {
+                      "color": "#E3B26B",
+                      "value": 1
+                    },
+                    {
+                      "color": "#E8806F",
+                      "value": 5
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "table",
+      "title": "Risk register · positions that need action, most urgent first",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 30,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "Staging-Postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT wh_name AS \"Warehouse\", med_name AS \"Medicine\", therapeutic_class AS \"Class\", stock_packs AS \"Stock\", in_transit_packs AS \"In transit\",\n               avg_daily_outbound AS \"Avg daily out\", days_of_cover_incl_transit AS \"Cover incl. transit (d)\",\n               near_expiry_packs AS \"Near-expiry packs\", excursion_shipments_30d AS \"Excursions 30 d\",\n               value_at_risk_30d_usd AS \"Value at risk\", risk_status AS \"Status\", recommended_action AS \"Action\"\n        FROM mart.ent_position WHERE therapeutic_class IN (${tclass:singlequote}) AND cold_chain_flag IN (${cold:singlequote}) AND med_name IN (${medicine:singlequote}) AND wh_name IN (${warehouse:singlequote}) AND risk_status <> 'Healthy'\n        ORDER BY priority, days_of_cover_incl_transit NULLS LAST, value_at_risk_30d_usd DESC LIMIT 200",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "–",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false,
+            "filterable": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Warehouse"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 220
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Medicine"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 150
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Filter dashboard to this medicine",
+                    "url": "/d/bi-inventory-360/?var-medicine=${__value.raw}&var-warehouse=$warehouse&${__url_time_range}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Class"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 190
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Stock"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 80
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "In transit"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Avg daily out"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 110
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cover incl. transit (d)"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 170
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#E8806F",
+                      "value": null
+                    },
+                    {
+                      "color": "#E3B26B",
+                      "value": 14
+                    },
+                    {
+                      "color": "#41D4CF",
+                      "value": 30
+                    },
+                    {
+                      "color": "#1692BF",
+                      "value": 120
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Near-expiry packs"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Excursions 30 d"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 125
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value at risk"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "custom.width",
+                "value": 110
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 125
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Cold-chain hold": {
+                        "color": "#E8806F",
+                        "index": 0
+                      },
+                      "Stockout risk": {
+                        "color": "#E8806F",
+                        "index": 1
+                      },
+                      "Expiry risk": {
+                        "color": "#E3B26B",
+                        "index": 2
+                      },
+                      "Overstock": {
+                        "color": "#1692BF",
+                        "index": 3
+                      },
+                      "No movement": {
+                        "color": "#8A9A9E",
+                        "index": 4
+                      },
+                      "Healthy": {
+                        "color": "#41D4CF",
+                        "index": 5
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "id": 12,
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 24,
+        "h": 2
+      },
+      "options": {
+        "mode": "html",
+        "content": "<div style='opacity:.6;font-size:11px;line-height:1.5'>Constellation: conformed dim_medicine / dim_date / dim_warehouse join 8 facts across the 3 marts by drill-across (each fact aggregated to medicine × warehouse × day first) · Demand = pharmacy packs sold + hospital packs consumed · Days of cover = stock ÷ 30-day average outbound · Status priority: cold-chain hold (excursion shipment received in last 30 d) → stockout (cover incl. in-transit &lt; 14 d) → expiry (≥ 25% of stock within 90 d of expiry) → overstock (&gt; 120 d) · Medicine filters apply everywhere; Warehouse applies to warehouse and position panels · Source: mart.ent_* published by dag_11_enterprise_master</div>"
+      }
+    }
+  ]
+}
