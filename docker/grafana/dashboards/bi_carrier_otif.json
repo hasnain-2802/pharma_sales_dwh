@@ -1,78 +1,47 @@
 {
-  "id": null,
+  "title": "Carrier OTIF & Freight Cost Efficiency",
   "uid": "bi-carrier-otif",
-  "title": "Carrier OTIF & Freight Efficiency",
-  "description": "Decision: Which carriers deliver on time, in full and with the cold chain intact, and what does a good delivery cost per pack?",
   "tags": [
-    "pharma",
-    "bi",
     "phase3",
-    "carrier",
-    "otif",
-    "freight"
+    "bi",
+    "showcase"
   ],
   "timezone": "browser",
+  "refresh": "30s",
+  "editable": true,
+  "graphTooltip": 1,
   "schemaVersion": 39,
   "version": 1,
-  "refresh": "10s",
-  "editable": true,
   "fiscalYearStartMonth": 0,
-  "graphTooltip": 1,
-  "style": "dark",
-  "liveNow": false,
-  "weekStart": "",
-  "annotations": {
-    "list": [
-      {
-        "builtIn": 1,
-        "datasource": {
-          "type": "grafana",
-          "uid": "-- Grafana --"
-        },
-        "enable": true,
-        "hide": true,
-        "iconColor": "rgba(0, 211, 255, 1)",
-        "name": "Annotations & Alerts",
-        "type": "dashboard"
-      }
+  "time": {
+    "from": "2025-06-17T00:00:00.000Z",
+    "to": "2026-06-01T00:00:00.000Z"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "10s",
+      "30s",
+      "1m",
+      "5m",
+      "15m"
     ]
   },
   "links": [
     {
-      "title": "Commercial BI",
-      "type": "dashboards",
-      "tags": [
-        "bi"
-      ],
-      "asDropdown": true,
+      "asDropdown": false,
+      "icon": "dashboard",
       "includeVars": false,
-      "keepTime": true,
-      "icon": "dashboard"
-    },
-    {
-      "title": "Pipeline & Ops",
-      "type": "dashboards",
+      "keepTime": false,
       "tags": [
-        "operations"
+        "showcase"
       ],
-      "asDropdown": true,
-      "includeVars": false,
-      "keepTime": true,
-      "icon": "bolt"
+      "targetBlank": false,
+      "title": "",
+      "type": "dashboards"
     }
   ],
-  "time": {
-    "from": "2023-01-01T00:00:00.000Z",
-    "to": "2027-03-31T23:59:59.000Z"
-  },
-  "timepicker": {
-    "refresh_intervals": [
-      "5s",
-      "10s",
-      "30s",
-      "1m",
-      "5m"
-    ]
+  "annotations": {
+    "list": []
   },
   "templating": {
     "list": [
@@ -81,318 +50,192 @@
         "label": "Carrier",
         "type": "query",
         "datasource": {
-          "type": "postgres",
+          "type": "grafana-postgresql-datasource",
           "uid": "Staging-Postgres"
         },
-        "query": "SELECT DISTINCT carrier_name FROM mart.p3_carrier_month ORDER BY 1",
-        "multi": false,
+        "multi": true,
         "includeAll": true,
-        "refresh": 1,
-        "sort": 1,
-        "allValue": "ALL",
         "current": {
-          "text": "All",
-          "value": "ALL"
-        }
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "refresh": 2,
+        "sort": 1,
+        "query": "SELECT DISTINCT carrier_name FROM mart.p3_carrier_month ORDER BY 1",
+        "definition": "SELECT DISTINCT carrier_name FROM mart.p3_carrier_month ORDER BY 1",
+        "hide": 0
       },
       {
         "name": "mode",
-        "label": "Transport mode",
+        "label": "Mode",
         "type": "query",
         "datasource": {
-          "type": "postgres",
+          "type": "grafana-postgresql-datasource",
           "uid": "Staging-Postgres"
         },
-        "query": "SELECT DISTINCT transport_mode FROM mart.p3_carrier_month ORDER BY 1",
-        "multi": false,
+        "multi": true,
         "includeAll": true,
-        "refresh": 1,
-        "sort": 1,
-        "allValue": "ALL",
         "current": {
-          "text": "All",
-          "value": "ALL"
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "refresh": 2,
+        "sort": 1,
+        "query": "SELECT DISTINCT transport_mode FROM mart.p3_carrier_month ORDER BY 1",
+        "definition": "SELECT DISTINCT transport_mode FROM mart.p3_carrier_month ORDER BY 1",
+        "hide": 0
+      },
+      {
+        "name": "split",
+        "label": "Split by",
+        "type": "custom",
+        "hide": 0,
+        "multi": false,
+        "includeAll": false,
+        "query": "Carrier : carrier_name, Mode : transport_mode",
+        "options": [
+          {
+            "text": "Carrier",
+            "value": "carrier_name",
+            "selected": true
+          },
+          {
+            "text": "Mode",
+            "value": "transport_mode",
+            "selected": false
+          }
+        ],
+        "current": {
+          "selected": true,
+          "text": "Carrier",
+          "value": "carrier_name"
+        }
+      },
+      {
+        "name": "target",
+        "label": "OTIF target %",
+        "type": "custom",
+        "hide": 0,
+        "multi": false,
+        "includeAll": false,
+        "query": "70 : 70, 75 : 75, 80 : 80, 85 : 85, 90 : 90, 95 : 95",
+        "options": [
+          {
+            "text": "70",
+            "value": "70",
+            "selected": false
+          },
+          {
+            "text": "75",
+            "value": "75",
+            "selected": false
+          },
+          {
+            "text": "80",
+            "value": "80",
+            "selected": true
+          },
+          {
+            "text": "85",
+            "value": "85",
+            "selected": false
+          },
+          {
+            "text": "90",
+            "value": "90",
+            "selected": false
+          },
+          {
+            "text": "95",
+            "value": "95",
+            "selected": false
+          }
+        ],
+        "current": {
+          "selected": true,
+          "text": "80",
+          "value": "80"
         }
       }
     ]
   },
   "panels": [
     {
-      "id": 900,
-      "type": "stat",
-      "title": "REFRESHES SINCE BASELINE",
-      "description": "How many times the Phase 3 mart has been refreshed since the baseline load. 0 = baseline only; 2 = both demo refreshes done.",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
+      "id": 1,
+      "type": "text",
+      "title": "",
+      "transparent": true,
       "gridPos": {
         "x": 0,
         "y": 0,
-        "w": 6,
-        "h": 3
-      },
-      "targets": [
-        {
-          "rawSql": "SELECT GREATEST(COUNT(DISTINCT published_at) - 1, 0)::int AS \"value\" FROM mart.p3_refresh_status",
-          "format": "table",
-          "refId": "A",
-          "datasource": {
-            "type": "postgres",
-            "uid": "Staging-Postgres"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#CBD5E1"
-          },
-          "displayName": "REFRESHES SINCE BASELINE",
-          "unit": "short"
-        },
-        "overrides": []
+        "w": 24,
+        "h": 2
       },
       "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "vertical",
-        "textMode": "value",
-        "wideLayout": false,
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "text": {
-          "titleSize": 13,
-          "valueSize": 26
-        }
-      }
-    },
-    {
-      "id": 901,
-      "type": "stat",
-      "title": "LAST REFRESHED",
-      "description": "How long ago the Phase 3 mart was last published by a full refresh.",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "gridPos": {
-        "x": 6,
-        "y": 0,
-        "w": 6,
-        "h": 3
-      },
-      "targets": [
-        {
-          "rawSql": "SELECT (EXTRACT(EPOCH FROM MAX(published_at)) * 1000)::bigint AS \"value\" FROM mart.p3_refresh_status",
-          "format": "table",
-          "refId": "A",
-          "datasource": {
-            "type": "postgres",
-            "uid": "Staging-Postgres"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#CBD5E1"
-          },
-          "displayName": "LAST REFRESHED",
-          "unit": "dateTimeFromNow"
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "vertical",
-        "textMode": "value",
-        "wideLayout": false,
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "text": {
-          "titleSize": 13,
-          "valueSize": 26
-        }
-      }
-    },
-    {
-      "id": 902,
-      "type": "stat",
-      "title": "SHIPMENTS TRACED",
-      "description": "Number of shipments in the traceability fact (one row per shipment). The figure in brackets is how many the latest refresh added.",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 0,
-        "w": 6,
-        "h": 3
-      },
-      "targets": [
-        {
-          "rawSql": "WITH r AS (SELECT row_count, ROW_NUMBER() OVER (ORDER BY published_at DESC) AS rn FROM mart.p3_refresh_status WHERE table_name = 'fact_shipment_traceability') SELECT to_char(MAX(row_count) FILTER (WHERE rn = 1), 'FM999,999,999') || '  (+' || to_char(COALESCE(MAX(row_count) FILTER (WHERE rn = 1) - MAX(row_count) FILTER (WHERE rn = 2), 0), 'FM999,999,999') || ')' AS \"value\" FROM r",
-          "format": "table",
-          "refId": "A",
-          "datasource": {
-            "type": "postgres",
-            "uid": "Staging-Postgres"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#CBD5E1"
-          },
-          "displayName": "SHIPMENTS TRACED",
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "vertical",
-        "textMode": "value",
-        "wideLayout": true,
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "/.*/",
-          "values": false
-        },
-        "text": {
-          "titleSize": 13,
-          "valueSize": 24
-        }
-      }
-    },
-    {
-      "id": 903,
-      "type": "stat",
-      "title": "SENSOR READINGS LOADED",
-      "description": "Number of IoT readings behind the cold-chain integrity measures. The figure in brackets is the latest refresh.",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "gridPos": {
-        "x": 18,
-        "y": 0,
-        "w": 6,
-        "h": 3
-      },
-      "targets": [
-        {
-          "rawSql": "WITH r AS (SELECT row_count, ROW_NUMBER() OVER (ORDER BY published_at DESC) AS rn FROM mart.p3_refresh_status WHERE table_name = 'fact_sensor_reading') SELECT to_char(MAX(row_count) FILTER (WHERE rn = 1), 'FM999,999,999') || '  (+' || to_char(COALESCE(MAX(row_count) FILTER (WHERE rn = 1) - MAX(row_count) FILTER (WHERE rn = 2), 0), 'FM999,999,999') || ')' AS \"value\" FROM r",
-          "format": "table",
-          "refId": "A",
-          "datasource": {
-            "type": "postgres",
-            "uid": "Staging-Postgres"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#CBD5E1"
-          },
-          "displayName": "SENSOR READINGS LOADED",
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "vertical",
-        "textMode": "value",
-        "wideLayout": true,
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "/.*/",
-          "values": false
-        },
-        "text": {
-          "titleSize": 13,
-          "valueSize": 24
-        }
+        "mode": "html",
+        "content": "<div style='display:flex;justify-content:space-between;align-items:flex-end;padding:2px 4px 0 12px;border-left:3px solid #41D4CF'><div><div style='font-size:19px;font-weight:600;letter-spacing:.2px'>Carrier OTIF &amp; Freight Cost Efficiency</div><div style='opacity:.7;font-size:12px;margin-top:2px'>Which carriers deliver on time and in full, what does each successful delivery really cost, and where should volume move?</div></div><div style='opacity:.75;font-size:11px;text-align:right'>Tiles = latest month in the window, with change vs the month before<br>Click a carrier in the scorecard to filter · click Excursion % to open its cold-chain view</div></div>"
       }
     },
     {
       "id": 2,
       "type": "stat",
-      "title": "OTIF %",
-      "description": "Share of shipments delivered both on time and in full, for the selection. Data: mart.p3_carrier_month.",
+      "title": "OTIF rate",
+      "description": "Shipments delivered on time AND in full ÷ all shipments, latest month. Colour: under 70% red, 70–80% amber, 80%+ on track. Sparkline = monthly OTIF over the window.",
       "datasource": {
-        "type": "postgres",
+        "type": "grafana-postgresql-datasource",
         "uid": "Staging-Postgres"
       },
       "gridPos": {
         "x": 0,
-        "y": 3,
-        "w": 4,
+        "y": 2,
+        "w": 6,
         "h": 5
       },
       "targets": [
         {
-          "rawSql": "SELECT COALESCE(round((100.0 * SUM(otif_shipments) / NULLIF(SUM(shipments), 0))::numeric, 2), 0)::float AS \"value\" FROM mart.p3_carrier_month WHERE ('${carrier:raw}' = 'ALL' OR carrier_name = '${carrier:raw}') AND ('${mode:raw}' = 'ALL' OR transport_mode = '${mode:raw}')",
-          "format": "table",
-          "refId": "A",
           "datasource": {
-            "type": "postgres",
+            "type": "grafana-postgresql-datasource",
             "uid": "Staging-Postgres"
-          }
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH m AS (SELECT month_start::timestamp AS time, 100.0 * sum(otif_shipments) / nullif(sum(shipments), 0) AS v,\n                              sum(shipments) AS sh, sum(otif_shipments) AS o FROM mart.p3_carrier_month WHERE $__timeFilter(month_start) AND carrier_name IN (${carrier:singlequote}) AND transport_mode IN (${mode:singlequote}) GROUP BY 1),\n            d AS (SELECT *, v - lag(v) OVER (ORDER BY time) AS dv FROM m),\n            l AS (SELECT * FROM d ORDER BY time DESC LIMIT 1)\n            SELECT time, round(v::numeric, 1) AS value,\n                   (SELECT to_char(time, 'Mon YYYY') || ' · ' || CASE WHEN dv IS NULL THEN 'no prior period' WHEN abs(dv) < 0.05 THEN 'no change' WHEN dv >= 0 THEN '▲ ' || round(abs(dv)::numeric, 1) || ' pts' ELSE '▼ ' || round(abs(dv)::numeric, 1) || ' pts' END || ' · target ${target}%' FROM l) AS metric\n            FROM d ORDER BY 1",
+          "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "noValue": "–",
           "color": {
             "mode": "thresholds"
           },
-          "displayName": "OTIF %",
-          "unit": "percent",
-          "decimals": 1,
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "#DC2626",
+                "color": "#E8806F",
                 "value": null
               },
               {
-                "color": "#FCD34D",
-                "value": 85
+                "color": "#E3B26B",
+                "value": 70
               },
               {
-                "color": "#059669",
-                "value": 90
+                "color": "#41D4CF",
+                "value": 80
               }
             ]
           }
@@ -400,12 +243,6 @@
         "overrides": []
       },
       "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "vertical",
-        "textMode": "value",
-        "wideLayout": false,
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -413,60 +250,69 @@
           "fields": "",
           "values": false
         },
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "showPercentChange": false,
         "text": {
-          "titleSize": 13,
-          "valueSize": 40
+          "titleSize": 11,
+          "valueSize": 34
         }
       }
     },
     {
       "id": 3,
       "type": "stat",
-      "title": "ON-TIME %",
-      "description": "Share of shipments delivered on or before the promised date.",
+      "title": "Perfect order rate",
+      "description": "OTIF and no temperature excursion: the delivery the customer actually wanted.",
       "datasource": {
-        "type": "postgres",
+        "type": "grafana-postgresql-datasource",
         "uid": "Staging-Postgres"
       },
       "gridPos": {
-        "x": 4,
-        "y": 3,
-        "w": 4,
+        "x": 6,
+        "y": 2,
+        "w": 6,
         "h": 5
       },
       "targets": [
         {
-          "rawSql": "SELECT COALESCE(round((100.0 * SUM(on_time_shipments) / NULLIF(SUM(shipments), 0))::numeric, 2), 0)::float AS \"value\" FROM mart.p3_carrier_month WHERE ('${carrier:raw}' = 'ALL' OR carrier_name = '${carrier:raw}') AND ('${mode:raw}' = 'ALL' OR transport_mode = '${mode:raw}')",
-          "format": "table",
-          "refId": "A",
           "datasource": {
-            "type": "postgres",
+            "type": "grafana-postgresql-datasource",
             "uid": "Staging-Postgres"
-          }
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH m AS (SELECT month_start::timestamp AS time, 100.0 * sum(perfect_orders) / nullif(sum(shipments), 0) AS v,\n                              sum(excursion_shipments) AS ex FROM mart.p3_carrier_month WHERE $__timeFilter(month_start) AND carrier_name IN (${carrier:singlequote}) AND transport_mode IN (${mode:singlequote}) GROUP BY 1),\n            d AS (SELECT *, v - lag(v) OVER (ORDER BY time) AS dv FROM m),\n            l AS (SELECT * FROM d ORDER BY time DESC LIMIT 1)\n            SELECT time, round(v::numeric, 1) AS value,\n                   (SELECT CASE WHEN dv IS NULL THEN 'no prior period' WHEN abs(dv) < 0.05 THEN 'no change' WHEN dv >= 0 THEN '▲ ' || round(abs(dv)::numeric, 1) || ' pts' ELSE '▼ ' || round(abs(dv)::numeric, 1) || ' pts' END || ' · ' || ex || ' excursion shipment(s)' FROM l) AS metric\n            FROM d ORDER BY 1",
+          "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "noValue": "–",
           "color": {
             "mode": "thresholds"
           },
-          "displayName": "ON-TIME %",
-          "unit": "percent",
-          "decimals": 1,
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "#DC2626",
+                "color": "#E8806F",
                 "value": null
               },
               {
-                "color": "#FCD34D",
-                "value": 90
+                "color": "#E3B26B",
+                "value": 65
               },
               {
-                "color": "#059669",
-                "value": 95
+                "color": "#41D4CF",
+                "value": 75
               }
             ]
           }
@@ -474,12 +320,6 @@
         "overrides": []
       },
       "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "vertical",
-        "textMode": "value",
-        "wideLayout": false,
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -487,60 +327,62 @@
           "fields": "",
           "values": false
         },
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "showPercentChange": false,
         "text": {
-          "titleSize": 13,
-          "valueSize": 40
+          "titleSize": 11,
+          "valueSize": 34
         }
       }
     },
     {
       "id": 4,
       "type": "stat",
-      "title": "IN-FULL %",
-      "description": "Share of shipments received complete (no short or damaged packs).",
+      "title": "Freight cost per OTIF pack",
+      "description": "Freight spend ÷ packs that arrived OTIF. The gap to cost per shipped pack is spend on failed deliveries.",
       "datasource": {
-        "type": "postgres",
+        "type": "grafana-postgresql-datasource",
         "uid": "Staging-Postgres"
       },
       "gridPos": {
-        "x": 8,
-        "y": 3,
-        "w": 4,
+        "x": 12,
+        "y": 2,
+        "w": 6,
         "h": 5
       },
       "targets": [
         {
-          "rawSql": "SELECT COALESCE(round((100.0 * SUM(in_full_shipments) / NULLIF(SUM(shipments), 0))::numeric, 2), 0)::float AS \"value\" FROM mart.p3_carrier_month WHERE ('${carrier:raw}' = 'ALL' OR carrier_name = '${carrier:raw}') AND ('${mode:raw}' = 'ALL' OR transport_mode = '${mode:raw}')",
-          "format": "table",
-          "refId": "A",
           "datasource": {
-            "type": "postgres",
+            "type": "grafana-postgresql-datasource",
             "uid": "Staging-Postgres"
-          }
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH m AS (SELECT month_start::timestamp AS time, sum(freight_cost_usd) / nullif(sum(otif_received_qty), 0) AS v,\n                              sum(freight_cost_usd) / nullif(sum(shipped_qty), 0) AS vp FROM mart.p3_carrier_month WHERE $__timeFilter(month_start) AND carrier_name IN (${carrier:singlequote}) AND transport_mode IN (${mode:singlequote}) GROUP BY 1),\n            d AS (SELECT *, v - lag(v) OVER (ORDER BY time) AS dv FROM m),\n            l AS (SELECT * FROM d ORDER BY time DESC LIMIT 1)\n            SELECT time, round(v::numeric, 3) AS value,\n                   (SELECT '$' || round(vp::numeric, 3) || ' per shipped pack · ' || CASE WHEN dv IS NULL THEN 'no prior period' WHEN abs(dv) < 0.0005 THEN 'no change' WHEN dv >= 0 THEN '▲ ' || '$' || to_char(abs(dv), 'FM999,999,990.000') || '' ELSE '▼ ' || '$' || to_char(abs(dv), 'FM999,999,990.000') || '' END\n                    FROM l) AS metric\n            FROM d ORDER BY 1",
+          "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 3,
+          "noValue": "–",
           "color": {
-            "mode": "thresholds"
+            "mode": "fixed",
+            "fixedColor": "#77EBE0"
           },
-          "displayName": "IN-FULL %",
-          "unit": "percent",
-          "decimals": 1,
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "#DC2626",
+                "color": "#77EBE0",
                 "value": null
-              },
-              {
-                "color": "#FCD34D",
-                "value": 90
-              },
-              {
-                "color": "#059669",
-                "value": 94
               }
             ]
           }
@@ -548,12 +390,6 @@
         "overrides": []
       },
       "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "vertical",
-        "textMode": "value",
-        "wideLayout": false,
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -561,60 +397,69 @@
           "fields": "",
           "values": false
         },
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "showPercentChange": false,
         "text": {
-          "titleSize": 13,
-          "valueSize": 40
+          "titleSize": 11,
+          "valueSize": 34
         }
       }
     },
     {
       "id": 5,
       "type": "stat",
-      "title": "PERFECT ORDER %",
-      "description": "OTIF and no temperature excursion in transit: the delivery was on time, complete and the cold chain held.",
+      "title": "Cold-chain value at risk",
+      "description": "Value of goods on shipments that had a temperature excursion, latest month.",
       "datasource": {
-        "type": "postgres",
+        "type": "grafana-postgresql-datasource",
         "uid": "Staging-Postgres"
       },
       "gridPos": {
-        "x": 12,
-        "y": 3,
-        "w": 4,
+        "x": 18,
+        "y": 2,
+        "w": 6,
         "h": 5
       },
       "targets": [
         {
-          "rawSql": "SELECT COALESCE(round((100.0 * SUM(perfect_orders) / NULLIF(SUM(shipments), 0))::numeric, 2), 0)::float AS \"value\" FROM mart.p3_carrier_month WHERE ('${carrier:raw}' = 'ALL' OR carrier_name = '${carrier:raw}') AND ('${mode:raw}' = 'ALL' OR transport_mode = '${mode:raw}')",
-          "format": "table",
-          "refId": "A",
           "datasource": {
-            "type": "postgres",
+            "type": "grafana-postgresql-datasource",
             "uid": "Staging-Postgres"
-          }
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH m AS (SELECT month_start::timestamp AS time, sum(value_at_risk_usd) AS v, sum(excursion_shipments) AS ex,\n                              sum(monitored_shipments) AS mon FROM mart.p3_carrier_month WHERE $__timeFilter(month_start) AND carrier_name IN (${carrier:singlequote}) AND transport_mode IN (${mode:singlequote}) GROUP BY 1),\n            d AS (SELECT *, v - lag(v) OVER (ORDER BY time) AS dv FROM m),\n            l AS (SELECT * FROM d ORDER BY time DESC LIMIT 1)\n            SELECT time, round(v::numeric) AS value,\n                   (SELECT ex || ' of ' || mon || ' monitored shipments · ' || CASE WHEN dv IS NULL THEN 'no prior period' WHEN abs(dv) < 0.5 THEN 'no change' WHEN dv >= 0 THEN '▲ ' || '$' || to_char(abs(dv), 'FM999,999,990') || '' ELSE '▼ ' || '$' || to_char(abs(dv), 'FM999,999,990') || '' END FROM l) AS metric\n            FROM d ORDER BY 1",
+          "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 0,
+          "noValue": "–",
           "color": {
             "mode": "thresholds"
           },
-          "displayName": "PERFECT ORDER %",
-          "unit": "percent",
-          "decimals": 1,
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "#DC2626",
+                "color": "#41D4CF",
                 "value": null
               },
               {
-                "color": "#FCD34D",
-                "value": 80
+                "color": "#E3B26B",
+                "value": 1
               },
               {
-                "color": "#059669",
-                "value": 88
+                "color": "#E8806F",
+                "value": 5000
               }
             ]
           }
@@ -622,12 +467,6 @@
         "overrides": []
       },
       "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "vertical",
-        "textMode": "value",
-        "wideLayout": false,
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -635,176 +474,93 @@
           "fields": "",
           "values": false
         },
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "showPercentChange": false,
         "text": {
-          "titleSize": 13,
-          "valueSize": 40
+          "titleSize": 11,
+          "valueSize": 34
         }
       }
     },
     {
       "id": 6,
-      "type": "stat",
-      "title": "FREIGHT COST PER PACK",
-      "description": "Total freight cost divided by packs shipped, for the selection.",
+      "type": "timeseries",
+      "title": "OTIF % by ${split:text} · dashed = ${target}% target",
+      "description": "Monthly OTIF per carrier (or per transport mode - switch with the 'Split by' filter).",
       "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "gridPos": {
-        "x": 16,
-        "y": 3,
-        "w": 4,
-        "h": 5
-      },
-      "targets": [
-        {
-          "rawSql": "SELECT COALESCE(round((SUM(freight_cost_usd) / NULLIF(SUM(shipped_qty), 0))::numeric, 4), 0)::float AS \"value\" FROM mart.p3_carrier_month WHERE ('${carrier:raw}' = 'ALL' OR carrier_name = '${carrier:raw}') AND ('${mode:raw}' = 'ALL' OR transport_mode = '${mode:raw}')",
-          "format": "table",
-          "refId": "A",
-          "datasource": {
-            "type": "postgres",
-            "uid": "Staging-Postgres"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#38BDF8"
-          },
-          "displayName": "FREIGHT COST PER PACK",
-          "unit": "currencyUSD",
-          "decimals": 3
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "vertical",
-        "textMode": "value",
-        "wideLayout": false,
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "text": {
-          "titleSize": 13,
-          "valueSize": 40
-        }
-      }
-    },
-    {
-      "id": 7,
-      "type": "stat",
-      "title": "FREIGHT SPEND",
-      "description": "Total freight cost of the shipments in the selection.",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "gridPos": {
-        "x": 20,
-        "y": 3,
-        "w": 4,
-        "h": 5
-      },
-      "targets": [
-        {
-          "rawSql": "SELECT COALESCE(round(SUM(freight_cost_usd)::numeric, 0), 0)::float AS \"value\" FROM mart.p3_carrier_month WHERE ('${carrier:raw}' = 'ALL' OR carrier_name = '${carrier:raw}') AND ('${mode:raw}' = 'ALL' OR transport_mode = '${mode:raw}')",
-          "format": "table",
-          "refId": "A",
-          "datasource": {
-            "type": "postgres",
-            "uid": "Staging-Postgres"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#38BDF8"
-          },
-          "displayName": "FREIGHT SPEND",
-          "unit": "currencyUSD",
-          "decimals": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "vertical",
-        "textMode": "value",
-        "wideLayout": false,
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "text": {
-          "titleSize": 13,
-          "valueSize": 40
-        }
-      }
-    },
-    {
-      "id": 10,
-      "type": "barchart",
-      "title": "OTIF, ON-TIME AND IN-FULL BY CARRIER",
-      "description": "Three service measures side by side per carrier and mode. The axis starts at 80% because carriers perform within a few points of each other. Data: mart.p3_carrier_month.",
-      "datasource": {
-        "type": "postgres",
+        "type": "grafana-postgresql-datasource",
         "uid": "Staging-Postgres"
       },
       "gridPos": {
         "x": 0,
-        "y": 8,
+        "y": 7,
         "w": 12,
-        "h": 9
+        "h": 8
       },
       "targets": [
         {
-          "rawSql": "SELECT carrier_name || ' / ' || transport_mode AS \"Carrier\", COALESCE(round((100.0 * SUM(otif_shipments) / NULLIF(SUM(shipments), 0))::numeric, 2), 0)::float AS \"OTIF %\", COALESCE(round((100.0 * SUM(on_time_shipments) / NULLIF(SUM(shipments), 0))::numeric, 2), 0)::float AS \"On-time %\", COALESCE(round((100.0 * SUM(in_full_shipments) / NULLIF(SUM(shipments), 0))::numeric, 2), 0)::float AS \"In-full %\" FROM mart.p3_carrier_month WHERE ('${carrier:raw}' = 'ALL' OR carrier_name = '${carrier:raw}') AND ('${mode:raw}' = 'ALL' OR transport_mode = '${mode:raw}') GROUP BY carrier_name, transport_mode ORDER BY 2 DESC",
-          "format": "table",
-          "refId": "A",
           "datasource": {
-            "type": "postgres",
+            "type": "grafana-postgresql-datasource",
             "uid": "Staging-Postgres"
-          }
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT month_start::timestamp AS time, ${split:raw} AS metric, 100.0 * sum(otif_shipments) / nullif(sum(shipments), 0) AS value\n        FROM mart.p3_carrier_month WHERE $__timeFilter(month_start) AND carrier_name IN (${carrier:singlequote}) AND transport_mode IN (${mode:singlequote}) GROUP BY 1, 2\n        UNION ALL\n        SELECT DISTINCT month_start::timestamp, 'Target', ${target}::numeric FROM mart.p3_carrier_month\n        WHERE $__timeFilter(month_start)\n        ORDER BY 1",
+          "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "percent",
-          "custom": {
-            "fillOpacity": 90,
-            "lineWidth": 0
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#77EBE0"
           },
-          "min": 80,
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "showPoints": "always",
+            "pointSize": 6,
+            "spanNulls": true,
+            "barAlignment": 0,
+            "lineInterpolation": "linear",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "insertNulls": false
+          },
+          "decimals": 0,
           "max": 100
         },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "OTIF %"
+              "options": "BlueLine Healthcare Freight"
             },
             "properties": [
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#38BDF8"
+                  "fixedColor": "#26A9A3"
                 }
               }
             ]
@@ -812,14 +568,14 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "On-time %"
+              "options": "Continental Pharma Transport"
             },
             "properties": [
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#059669"
+                  "fixedColor": "#9887EF"
                 }
               }
             ]
@@ -827,26 +583,144 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "In-full %"
+              "options": "MedExpress Air Cargo"
             },
             "properties": [
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#FCD34D"
+                  "fixedColor": "#D9659A"
                 }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "NorthStar Medical Logistics"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#3F86D9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SecureCold Transport"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#6DA84F"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Air"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#26A9A3"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Multimodal"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9887EF"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Refrigerated road"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#D9659A"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Road"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#3F86D9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Target"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8A9A9E"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    4
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
               }
             ]
           }
         ]
       },
       "options": {
-        "orientation": "horizontal",
-        "stacking": "none",
-        "showValue": "auto",
-        "barWidth": 0.7,
-        "groupWidth": 0.7,
         "legend": {
           "displayMode": "list",
           "placement": "bottom",
@@ -854,57 +728,68 @@
         },
         "tooltip": {
           "mode": "multi",
-          "sort": "none"
-        },
-        "xTickLabelRotation": 0
+          "sort": "desc"
+        }
       }
     },
     {
-      "id": 11,
+      "id": 7,
       "type": "barchart",
-      "title": "FREIGHT COST EFFICIENCY BY CARRIER",
-      "description": "Freight cost per pack shipped, and per pack that arrived on time and in full (the real cost of a good delivery: total freight spread over the OTIF packs only). Data: mart.p3_carrier_month.",
+      "title": "Freight cost per pack · shipped vs delivered OTIF",
+      "description": "The longer the light bar is than the dark one, the more freight is spent on deliveries that failed OTIF.",
       "datasource": {
-        "type": "postgres",
+        "type": "grafana-postgresql-datasource",
         "uid": "Staging-Postgres"
       },
       "gridPos": {
         "x": 12,
-        "y": 8,
+        "y": 7,
         "w": 12,
-        "h": 9
+        "h": 8
       },
       "targets": [
         {
-          "rawSql": "SELECT carrier_name || ' / ' || transport_mode AS \"Carrier\", COALESCE(round((SUM(freight_cost_usd) / NULLIF(SUM(shipped_qty), 0))::numeric, 4), 0)::float AS \"Per pack shipped\", COALESCE(round((SUM(freight_cost_usd) / NULLIF(SUM(otif_received_qty), 0))::numeric, 4), 0)::float AS \"Per OTIF pack delivered\" FROM mart.p3_carrier_month WHERE ('${carrier:raw}' = 'ALL' OR carrier_name = '${carrier:raw}') AND ('${mode:raw}' = 'ALL' OR transport_mode = '${mode:raw}') GROUP BY carrier_name, transport_mode ORDER BY 2",
-          "format": "table",
-          "refId": "A",
           "datasource": {
-            "type": "postgres",
+            "type": "grafana-postgresql-datasource",
             "uid": "Staging-Postgres"
-          }
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT carrier_name AS \"Carrier\",\n               round((sum(freight_cost_usd) / nullif(sum(shipped_qty), 0))::numeric, 3) AS \"Per shipped pack\",\n               round((sum(freight_cost_usd) / nullif(sum(otif_received_qty), 0))::numeric, 3) AS \"Per OTIF pack\"\n        FROM mart.p3_carrier_month WHERE $__timeFilter(month_start) AND carrier_name IN (${carrier:singlequote}) AND transport_mode IN (${mode:singlequote}) GROUP BY 1 ORDER BY 3 DESC",
+          "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "currencyUSD",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#77EBE0"
+          },
+          "min": 0,
           "custom": {
             "fillOpacity": 90,
-            "lineWidth": 0
-          }
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisBorderShow": false,
+            "axisPlacement": "auto",
+            "axisCenteredZero": false
+          },
+          "decimals": 3
         },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "Per pack shipped"
+              "options": "Per shipped pack"
             },
             "properties": [
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#38BDF8"
+                  "fixedColor": "#147884"
                 }
               }
             ]
@@ -912,14 +797,14 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Per OTIF pack delivered"
+              "options": "Per OTIF pack"
             },
             "properties": [
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#EA580C"
+                  "fixedColor": "#77EBE0"
                 }
               }
             ]
@@ -928,10 +813,15 @@
       },
       "options": {
         "orientation": "horizontal",
-        "stacking": "none",
+        "xTickLabelRotation": 0,
+        "xTickLabelMaxLength": 28,
         "showValue": "auto",
-        "barWidth": 0.7,
-        "groupWidth": 0.7,
+        "stacking": "none",
+        "groupWidth": 0.72,
+        "barWidth": 0.9,
+        "barRadius": 0.1,
+        "fullHighlight": false,
+        "colorByField": null,
         "legend": {
           "displayMode": "list",
           "placement": "bottom",
@@ -944,232 +834,417 @@
       }
     },
     {
-      "id": 12,
+      "id": 8,
       "type": "timeseries",
-      "title": "SERVICE LEVEL TREND - OTIF, on-time and in-full % by quarter",
-      "description": "Quarterly service level for the carrier and mode selected (about 75-100 shipments per quarter, so the lines are stable). Data: mart.p3_carrier_month.",
+      "title": "Shipments per month by ${split:text}",
+      "description": "Volume allocation: where the shipments went each month.",
       "datasource": {
-        "type": "postgres",
+        "type": "grafana-postgresql-datasource",
         "uid": "Staging-Postgres"
       },
       "gridPos": {
         "x": 0,
-        "y": 17,
+        "y": 15,
         "w": 12,
-        "h": 9
-      },
-      "targets": [
-        {
-          "rawSql": "SELECT date_trunc('quarter', month_start)::date AS time, round((100.0 * SUM(otif_shipments) / NULLIF(SUM(shipments), 0))::numeric, 1)::float AS \"OTIF %\", round((100.0 * SUM(on_time_shipments) / NULLIF(SUM(shipments), 0))::numeric, 1)::float AS \"On-time %\", round((100.0 * SUM(in_full_shipments) / NULLIF(SUM(shipments), 0))::numeric, 1)::float AS \"In-full %\" FROM mart.p3_carrier_month WHERE ('${carrier:raw}' = 'ALL' OR carrier_name = '${carrier:raw}') AND ('${mode:raw}' = 'ALL' OR transport_mode = '${mode:raw}') GROUP BY 1 ORDER BY 1",
-          "format": "time_series",
-          "refId": "A",
-          "datasource": {
-            "type": "postgres",
-            "uid": "Staging-Postgres"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "custom": {
-            "lineWidth": 2,
-            "fillOpacity": 6,
-            "showPoints": "never",
-            "spanNulls": true
-          },
-          "decimals": 1
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "OTIF %"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#38BDF8"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "On-time %"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#059669"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "In-full %"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#FCD34D"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 13,
-      "type": "timeseries",
-      "title": "WHAT EXCURSIONS COST - OTIF % vs PERFECT ORDER % (OTIF with the cold chain held), by quarter",
-      "description": "The gap between the two lines is the share of on-time, in-full deliveries that still arrived with a temperature excursion in transit. A widening gap means the cold chain, not logistics, is hurting the carrier. Data: mart.p3_carrier_month.",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 17,
-        "w": 12,
-        "h": 9
-      },
-      "targets": [
-        {
-          "rawSql": "SELECT date_trunc('quarter', month_start)::date AS time, round((100.0 * SUM(otif_shipments) / NULLIF(SUM(shipments), 0))::numeric, 1)::float AS \"OTIF %\", round((100.0 * SUM(perfect_orders) / NULLIF(SUM(shipments), 0))::numeric, 1)::float AS \"Perfect order %\" FROM mart.p3_carrier_month WHERE ('${carrier:raw}' = 'ALL' OR carrier_name = '${carrier:raw}') AND ('${mode:raw}' = 'ALL' OR transport_mode = '${mode:raw}') GROUP BY 1 ORDER BY 1",
-          "format": "time_series",
-          "refId": "A",
-          "datasource": {
-            "type": "postgres",
-            "uid": "Staging-Postgres"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "custom": {
-            "lineWidth": 2,
-            "fillOpacity": 6,
-            "showPoints": "never",
-            "spanNulls": true
-          },
-          "decimals": 1
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "OTIF %"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#38BDF8"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Perfect order %"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#DC2626"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 20,
-      "type": "table",
-      "title": "CARRIER SCORECARD - service, cost and cold-chain integrity",
-      "description": "One row per carrier and transport mode. Colours: OTIF and perfect-order below target in red/amber, excursion shipments highlighted. Data: mart.p3_carrier_month.",
-      "datasource": {
-        "type": "postgres",
-        "uid": "Staging-Postgres"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 26,
-        "w": 24,
         "h": 8
       },
       "targets": [
         {
-          "rawSql": "SELECT carrier_name AS \"Carrier\", transport_mode AS \"Mode\", SUM(shipments) AS \"Shipments\", COALESCE(round((100.0 * SUM(otif_shipments) / NULLIF(SUM(shipments), 0))::numeric, 2), 0)::float AS \"OTIF %\", COALESCE(round((100.0 * SUM(on_time_shipments) / NULLIF(SUM(shipments), 0))::numeric, 2), 0)::float AS \"On-time %\", COALESCE(round((100.0 * SUM(in_full_shipments) / NULLIF(SUM(shipments), 0))::numeric, 2), 0)::float AS \"In-full %\", COALESCE(round((SUM(freight_cost_usd) / NULLIF(SUM(shipped_qty), 0))::numeric, 4), 0)::float AS \"Freight / pack ($)\", COALESCE(round((SUM(freight_cost_usd) / NULLIF(SUM(distance_miles), 0))::numeric, 4), 0)::float AS \"Freight / mile ($)\", ROUND(AVG(avg_transit_hours)::numeric, 1)::float AS \"Avg transit (h)\", SUM(excursion_shipments) AS \"Excursion shipments\", COALESCE(round((100.0 * SUM(perfect_orders) / NULLIF(SUM(shipments), 0))::numeric, 2), 0)::float AS \"Perfect order %\", COALESCE(round(SUM(value_at_risk_usd)::numeric, 0), 0)::float AS \"Value at risk ($)\" FROM mart.p3_carrier_month WHERE ('${carrier:raw}' = 'ALL' OR carrier_name = '${carrier:raw}') AND ('${mode:raw}' = 'ALL' OR transport_mode = '${mode:raw}') GROUP BY carrier_name, transport_mode ORDER BY 4 DESC",
-          "format": "table",
-          "refId": "A",
           "datasource": {
-            "type": "postgres",
+            "type": "grafana-postgresql-datasource",
             "uid": "Staging-Postgres"
-          }
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT month_start::timestamp AS time, ${split:raw} AS metric, sum(shipments) AS value\n        FROM mart.p3_carrier_month WHERE $__timeFilter(month_start) AND carrier_name IN (${carrier:singlequote}) AND transport_mode IN (${mode:singlequote}) GROUP BY 1, 2 ORDER BY 1",
+          "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
+          "unit": "short",
           "color": {
-            "mode": "thresholds"
+            "mode": "fixed",
+            "fixedColor": "#77EBE0"
           },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
+          "min": 0,
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 0,
+            "fillOpacity": 85,
+            "gradientMode": "none",
+            "showPoints": "auto",
+            "pointSize": 6,
+            "spanNulls": true,
+            "barAlignment": 0,
+            "lineInterpolation": "linear",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "insertNulls": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "BlueLine Healthcare Freight"
+            },
+            "properties": [
               {
-                "color": "text",
-                "value": null
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#26A9A3"
+                }
               }
             ]
           },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Continental Pharma Transport"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9887EF"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "MedExpress Air Cargo"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#D9659A"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "NorthStar Medical Logistics"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#3F86D9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SecureCold Transport"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#6DA84F"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Air"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#26A9A3"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Multimodal"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9887EF"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Refrigerated road"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#D9659A"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Road"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#3F86D9"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "barchart",
+      "title": "Why OTIF is missed · late vs short shipments",
+      "description": "Shipments that missed OTIF, by cause. Late = after the promised date; short = received less than shipped.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 15,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "Staging-Postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH c AS (SELECT carrier_name, sum(shipments) AS sh, sum(otif_shipments) AS o,\n                          sum(on_time_shipments) AS ot, sum(in_full_shipments) AS inf FROM mart.p3_carrier_month WHERE $__timeFilter(month_start) AND carrier_name IN (${carrier:singlequote}) AND transport_mode IN (${mode:singlequote}) GROUP BY 1)\n        SELECT carrier_name AS \"Carrier\",\n               (sh - o) - (sh - inf) AS \"Late only\",\n               (sh - o) - (sh - ot) AS \"Short only\",\n               (sh - ot) + (sh - inf) - (sh - o) AS \"Late and short\"\n        FROM c ORDER BY sh - o DESC",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#77EBE0"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "gradientMode": "none",
+            "axisBorderShow": false,
+            "axisPlacement": "auto",
+            "axisCenteredZero": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Late only"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#1692BF"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Short only"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#77EBE0"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Late and short"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#147884"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xTickLabelRotation": 0,
+        "xTickLabelMaxLength": 28,
+        "showValue": "never",
+        "stacking": "normal",
+        "groupWidth": 0.72,
+        "barWidth": 0.9,
+        "barRadius": 0.1,
+        "fullHighlight": false,
+        "colorByField": null,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "table",
+      "title": "Carrier scorecard · carrier × mode, weakest OTIF first",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "Staging-Postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH c AS (SELECT carrier_name, transport_mode, sum(shipments) AS sh, sum(otif_shipments) AS o,\n                          sum(on_time_shipments) AS ot, sum(in_full_shipments) AS inf, sum(freight_cost_usd) AS fr,\n                          sum(shipped_qty) AS qty, sum(otif_received_qty) AS oq, sum(monitored_shipments) AS mon,\n                          sum(excursion_shipments) AS ex, sum(value_at_risk_usd) AS var, sum(perfect_orders) AS po\n                   FROM mart.p3_carrier_month WHERE $__timeFilter(month_start) AND carrier_name IN (${carrier:singlequote}) AND transport_mode IN (${mode:singlequote}) GROUP BY 1, 2),\n        f AS (SELECT sum(o)::numeric / nullif(sum(sh), 0) AS otif, sum(fr)::numeric / nullif(sum(qty), 0) AS fpp,\n                     sum(ex)::numeric / nullif(sum(mon), 0) AS exr FROM c)\n        SELECT carrier_name AS \"Carrier\", transport_mode AS \"Mode\", sh AS \"Shipments\",\n               round((100.0 * o / nullif(sh, 0))::numeric, 1) AS \"OTIF %\",\n               round((100.0 * (o::numeric / nullif(sh, 0) - (SELECT otif FROM f)))::numeric, 1) AS \"vs fleet (pts)\",\n               round((100.0 * ot / nullif(sh, 0))::numeric, 1) AS \"On time %\",\n               round((100.0 * inf / nullif(sh, 0))::numeric, 1) AS \"In full %\",\n               round((fr / nullif(oq, 0))::numeric, 3) AS \"Freight / OTIF pack\",\n               round((100.0 * ex / nullif(mon, 0))::numeric, 1) AS \"Excursion %\",\n               round(var::numeric) AS \"Value at risk\",\n               CASE WHEN sh < 10 THEN 'Too few shipments'\n                    WHEN o::numeric / nullif(sh, 0) < (SELECT otif FROM f) - 0.03 AND fr::numeric / nullif(qty, 0) > (SELECT fpp FROM f)\n                         THEN 'Renegotiate or replace'\n                    WHEN o::numeric / nullif(sh, 0) < (SELECT otif FROM f) - 0.03 THEN 'Performance review'\n                    WHEN ex::numeric / nullif(mon, 0) > 1.25 * (SELECT exr FROM f) THEN 'Audit cold chain'\n                    WHEN o::numeric / nullif(sh, 0) > (SELECT otif FROM f) + 0.03 THEN 'Shift more volume here'\n                    ELSE 'Retain' END AS \"Action\"\n        FROM c ORDER BY \"OTIF %\" NULLS LAST",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "–",
           "custom": {
             "align": "auto",
             "cellOptions": {
               "type": "auto"
-            }
+            },
+            "inspect": false,
+            "filterable": false
           }
         },
         "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Carrier"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 240
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Filter dashboard to this carrier",
+                    "url": "/d/bi-carrier-otif/?var-carrier=${__value.raw}&var-mode=$mode&var-split=$split&var-target=$target&${__url_time_range}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Mode"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Shipments"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
           {
             "matcher": {
               "id": "byName",
@@ -1177,10 +1252,17 @@
             },
             "properties": [
               {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 95
+              },
+              {
                 "id": "custom.cellOptions",
                 "value": {
-                  "type": "color-background",
-                  "mode": "gradient"
+                  "type": "color-text"
                 }
               },
               {
@@ -1189,53 +1271,24 @@
                   "mode": "absolute",
                   "steps": [
                     {
-                      "color": "#DC2626",
+                      "color": "#E8806F",
                       "value": null
                     },
                     {
-                      "color": "#B45309",
-                      "value": 85
+                      "color": "#E3B26B",
+                      "value": 70
                     },
                     {
-                      "color": "#059669",
-                      "value": 90
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Perfect order %"
-            },
-            "properties": [
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-background",
-                  "mode": "gradient"
-                }
-              },
-              {
-                "id": "thresholds",
-                "value": {
-                  "mode": "absolute",
-                  "steps": [
-                    {
-                      "color": "#DC2626",
-                      "value": null
-                    },
-                    {
-                      "color": "#B45309",
+                      "color": "#41D4CF",
                       "value": 80
-                    },
-                    {
-                      "color": "#059669",
-                      "value": 88
                     }
                   ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
                 }
               }
             ]
@@ -1243,14 +1296,21 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Excursion shipments"
+              "options": "vs fleet (pts)"
             },
             "properties": [
               {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 115
+              },
+              {
                 "id": "custom.cellOptions",
                 "value": {
-                  "type": "color-background",
-                  "mode": "gradient"
+                  "type": "color-text"
                 }
               },
               {
@@ -1259,55 +1319,207 @@
                   "mode": "absolute",
                   "steps": [
                     {
-                      "color": "text",
+                      "color": "#E8806F",
                       "value": null
                     },
                     {
-                      "color": "#FCD34D",
-                      "value": 1
+                      "color": "#8A9A9E",
+                      "value": -3
                     },
                     {
-                      "color": "#DC2626",
+                      "color": "#41D4CF",
+                      "value": 3
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "On time %"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 105
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "In full %"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Freight / OTIF pack"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 3
+              },
+              {
+                "id": "custom.width",
+                "value": 160
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Excursion %"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 115
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#8A9A9E",
+                      "value": null
+                    },
+                    {
+                      "color": "#E3B26B",
+                      "value": 0.01
+                    },
+                    {
+                      "color": "#E8806F",
                       "value": 10
                     }
                   ]
                 }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open cold-chain view for this carrier",
+                    "url": "/d/bi-excursion-heatmap/?var-carrier=${__data.fields.Carrier}&var-mode=${__data.fields.Mode}&${__url_time_range}",
+                    "targetBlank": false
+                  }
+                ]
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "Freight / pack ($)"
+              "options": "Value at risk"
             },
             "properties": [
               {
                 "id": "unit",
                 "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 120
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "Freight / mile ($)"
+              "options": "Action"
             },
             "properties": [
               {
-                "id": "unit",
-                "value": "currencyUSD"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Value at risk ($)"
-            },
-            "properties": [
+                "id": "custom.width",
+                "value": 200
+              },
               {
-                "id": "unit",
-                "value": "currencyUSD"
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Renegotiate or replace": {
+                        "color": "#E8806F",
+                        "index": 0
+                      },
+                      "Performance review": {
+                        "color": "#E3B26B",
+                        "index": 1
+                      },
+                      "Audit cold chain": {
+                        "color": "#E3B26B",
+                        "index": 2
+                      },
+                      "Shift more volume here": {
+                        "color": "#41D4CF",
+                        "index": 3
+                      },
+                      "Retain": {
+                        "color": "#8A9A9E",
+                        "index": 4
+                      },
+                      "Too few shipments": {
+                        "color": "#8A9A9E",
+                        "index": 5
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
               }
             ]
           }
@@ -1315,7 +1527,26 @@
       },
       "options": {
         "showHeader": true,
-        "cellHeight": "sm"
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 24,
+        "h": 2
+      },
+      "options": {
+        "mode": "html",
+        "content": "<div style='opacity:.6;font-size:11px;line-height:1.5'>OTIF = delivered by the promised date and ≥ the shipped quantity · Perfect order = OTIF with no temperature excursion · Freight / OTIF pack = freight spend ÷ packs received OTIF · Actions compare each carrier × mode with the fleet over the selected window (±3 pts OTIF, freight above fleet average, excursion rate &gt; 1.25× fleet) · Source: mart.p3_carrier_month</div>"
       }
     }
   ]

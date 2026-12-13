@@ -1,0 +1,1835 @@
+{
+  "title": "Data Engineering Observability",
+  "uid": "de-observability",
+  "tags": [
+    "phase4",
+    "data-engineering",
+    "ops",
+    "showcase"
+  ],
+  "timezone": "browser",
+  "refresh": "30s",
+  "editable": true,
+  "graphTooltip": 1,
+  "schemaVersion": 39,
+  "version": 1,
+  "fiscalYearStartMonth": 0,
+  "time": {
+    "from": "now-3h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "10s",
+      "30s",
+      "1m",
+      "5m",
+      "15m"
+    ]
+  },
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [
+        "showcase"
+      ],
+      "targetBlank": false,
+      "title": "",
+      "type": "dashboards"
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "dag",
+        "label": "DAG",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "Airflow-Meta"
+        },
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "refresh": 2,
+        "sort": 1,
+        "query": "SELECT dag_id FROM dag WHERE is_active AND NOT is_paused ORDER BY 1",
+        "definition": "SELECT dag_id FROM dag WHERE is_active AND NOT is_paused ORDER BY 1",
+        "hide": 0
+      },
+      {
+        "name": "source",
+        "label": "Ingestion source",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "Staging-Postgres"
+        },
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "refresh": 2,
+        "sort": 1,
+        "query": "SELECT DISTINCT source_name FROM ops.batch_ingestion_log ORDER BY 1",
+        "definition": "SELECT DISTINCT source_name FROM ops.batch_ingestion_log ORDER BY 1",
+        "hide": 0
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 2
+      },
+      "options": {
+        "mode": "html",
+        "content": "<div style='display:flex;justify-content:space-between;align-items:flex-end;padding:2px 4px 0 12px;border-left:3px solid #41D4CF'><div><div style='font-size:19px;font-weight:600;letter-spacing:.2px'>Data Engineering Observability</div><div style='opacity:.7;font-size:12px;margin-top:2px'>Is every pipeline component healthy right now: 24/7 simulator, batch and stream ingestion, the three marts, the enterprise constellation and the Airflow DAGs?</div></div><div style='opacity:.75;font-size:11px;text-align:right'>Wall-clock time · default last 3 hours · refresh 30 s<br>Click a DAG in the table to open it in Airflow</div></div>"
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Components needing attention",
+      "description": "Monitored components (table below) in WARN or DOWN state.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 2,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "Staging-Postgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT now() AS time, count(*) FILTER (WHERE status IN ('WARN', 'DOWN')) AS value,\n                   count(*) FILTER (WHERE status IN ('OK', 'IDLE')) || ' of ' || count(*) || ' healthy'\n                   || coalesce(' · ' || string_agg(component || ' ' || status, ', ') FILTER (WHERE status IN ('WARN', 'DOWN')),\n                               '') AS metric\n            FROM ops.v_component_health",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "–",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#41D4CF",
+                "value": null
+              },
+              {
+                "color": "#E3B26B",
+                "value": 1
+              },
+              {
+                "color": "#E8806F",
+                "value": 3
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "showPercentChange": false,
+        "text": {
+          "titleSize": 11,
+          "valueSize": 34
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "DAG run success",
+      "description": "Successful ÷ finished runs of the selected DAGs in the window (sparkline = cumulative rate).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "Airflow-Meta"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 2,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "Airflow-Meta"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH r AS (SELECT start_date, state FROM dag_run\n                       WHERE dag_id IN (${dag:singlequote}) AND $__timeFilter(start_date) AND state IN ('success', 'failed')),\n            c AS (SELECT start_date AS time,\n                         100.0 * count(*) FILTER (WHERE state = 'success') OVER w / count(*) OVER w AS v FROM r\n                  WINDOW w AS (ORDER BY start_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)),\n            t AS (SELECT count(*) AS n, count(*) FILTER (WHERE state = 'failed') AS f FROM r),\n            k AS (SELECT count(*) AS k FROM task_instance WHERE dag_id IN (${dag:singlequote}) AND $__timeFilter(start_date) AND try_number > 1)\n            SELECT time, round(v::numeric, 1) AS value,\n                   (SELECT n || ' runs · ' || f || ' failed · ' FROM t) || (SELECT k FROM k) || ' task retries' AS metric\n            FROM c ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "noValue": "–",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#E8806F",
+                "value": null
+              },
+              {
+                "color": "#E3B26B",
+                "value": 95
+              },
+              {
+                "color": "#41D4CF",
+                "value": 99
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "showPercentChange": false,
+        "text": {
+          "titleSize": 11,
+          "valueSize": 34
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Master DAG duration",
+      "description": "Wall-clock duration of the latest dag_11 run; sparkline = every run in the window.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 2,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "Staging-Postgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH r AS (SELECT end_ts AS time, duration_sec AS v, sla_sec, sla_met FROM ops.pipeline_run_log\n                       WHERE dag_id = 'dag_11_enterprise_master' AND $__timeFilter(end_ts))\n            SELECT time, round(v::numeric) AS value,\n                   (SELECT 'SLA ' || max(sla_sec)::int || ' s · p95 ' || round(percentile_cont(0.95) WITHIN GROUP (ORDER BY v)::numeric)\n                           || ' s · ' || count(*) FILTER (WHERE sla_met) || ' of ' || count(*) || ' within SLA' FROM r) AS metric\n            FROM r ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: s",
+          "decimals": 0,
+          "noValue": "–",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#41D4CF",
+                "value": null
+              },
+              {
+                "color": "#E3B26B",
+                "value": 360
+              },
+              {
+                "color": "#E8806F",
+                "value": 480
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "showPercentChange": false,
+        "text": {
+          "titleSize": 11,
+          "valueSize": 34
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Enterprise data freshness",
+      "description": "Minutes between the newest staged data and the enterprise publish, measured at each master run.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 2,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "Staging-Postgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH r AS (SELECT end_ts AS time, freshness_lag_min AS v FROM ops.pipeline_run_log\n                       WHERE dag_id = 'dag_11_enterprise_master' AND $__timeFilter(end_ts)),\n            ing AS (SELECT coalesce(sum(rows_loaded), 0) AS n FROM ops.batch_ingestion_log\n                    WHERE end_ts > now() - interval '1 hour' AND status = 'SUCCESS'),\n            st AS (SELECT coalesce(sum(rows_loaded), 0) AS n FROM ops.iot_validation_log WHERE processed_at > now() - interval '1 hour'),\n            clk AS (SELECT to_char(sim_clock, 'YYYY-MM-DD') AS c FROM ops.sim_heartbeat WHERE stream = 'clock')\n            SELECT time, round(v::numeric, 1) AS value,\n                   to_char((SELECT n FROM ing) + (SELECT n FROM st), 'FM999,999,990') || ' rows in last hour · sim clock '\n                   || coalesce((SELECT c FROM clk), 'stopped') AS metric\n            FROM r ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "m",
+          "decimals": 1,
+          "noValue": "–",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#41D4CF",
+                "value": null
+              },
+              {
+                "color": "#E3B26B",
+                "value": 15
+              },
+              {
+                "color": "#E8806F",
+                "value": 30
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "showPercentChange": false,
+        "text": {
+          "titleSize": 11,
+          "valueSize": 34
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Rows ingested per 5 min · by source",
+      "description": "Batch files loaded by dag_02 and IoT micro-batches loaded by dag_10.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "Staging-Postgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT $__timeGroupAlias(end_ts, '5m'),\n               CASE WHEN source_name LIKE '01%' THEN 'Master data'\n                    WHEN source_name LIKE '02%' OR source_name LIKE '03%' THEN 'Manufacturing & shipments'\n                    WHEN source_name LIKE '04%' THEN 'Warehouse snapshots'\n                    WHEN source_name LIKE '05%' OR source_name LIKE '06%' THEN 'Sales & hospital demand'\n                    ELSE 'IoT stream' END AS metric, sum(rows_loaded) AS value\n        FROM ops.batch_ingestion_log\n        WHERE $__timeFilter(end_ts) AND status = 'SUCCESS' AND source_name IN (${source:singlequote})\n          AND source_name NOT LIKE '07%'\n        GROUP BY 1, 2\n        UNION ALL\n        SELECT $__timeGroupAlias(processed_at, '5m'), 'IoT stream', sum(rows_loaded) FROM ops.iot_validation_log\n        WHERE $__timeFilter(processed_at) AND '07_iot_streaming_data' IN (${source:singlequote}) GROUP BY 1\n        ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#77EBE0"
+          },
+          "min": 0,
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 0,
+            "fillOpacity": 85,
+            "gradientMode": "none",
+            "showPoints": "auto",
+            "pointSize": 6,
+            "spanNulls": true,
+            "barAlignment": 0,
+            "lineInterpolation": "linear",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "insertNulls": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Master data"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#26A9A3"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Manufacturing & shipments"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9887EF"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Warehouse snapshots"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#D9659A"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sales & hospital demand"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#3F86D9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "IoT stream"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#6DA84F"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "DAG run duration · dashed = 480 s master SLA",
+      "description": "Each point = one successful run. The master run must finish within 8 minutes.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "Airflow-Meta"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 7,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "Airflow-Meta"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT start_date AS time, dag_id AS metric, extract(epoch FROM end_date - start_date) AS value\n        FROM dag_run WHERE dag_id IN (${dag:singlequote}) AND $__timeFilter(start_date) AND end_date IS NOT NULL AND state = 'success'\n        ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#77EBE0"
+          },
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "showPoints": "always",
+            "pointSize": 6,
+            "spanNulls": true,
+            "barAlignment": 0,
+            "lineInterpolation": "linear",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "thresholdsStyle": {
+              "mode": "dashed"
+            },
+            "insertNulls": false,
+            "axisSoftMax": 520
+          },
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "#E8806F",
+                "value": 480
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "dag_02_ingestion"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#26A9A3"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "dag_10_iot_microbatch"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9887EF"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "dag_11_enterprise_master"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#D9659A"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "IoT stream · event-to-load latency (5-min average)",
+      "description": "Seconds from the sensor event time to the reading being loaded into staging (lower is better). Readings wait in the feed while the master DAG owns the warehouse.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "Staging-Postgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT $__timeGroupAlias(processed_at, '5m'),\n               round((sum(avg_latency_sec * rows_loaded) / nullif(sum(rows_loaded), 0))::numeric, 1) AS \"Latency (s)\"\n        FROM ops.iot_validation_log WHERE $__timeFilter(processed_at) AND rows_loaded > 0 GROUP BY 1 ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: s",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#77EBE0"
+          },
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 6,
+            "spanNulls": false,
+            "barAlignment": 0,
+            "lineInterpolation": "linear",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "insertNulls": false
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Airflow task outcomes per 15 min",
+      "description": "Task instances of the selected DAGs. Skipped = short-circuited because no new data arrived.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "Airflow-Meta"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 15,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "Airflow-Meta"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH t AS (SELECT coalesce(end_date, start_date) AS ts, state, try_number FROM task_instance\n                   WHERE dag_id IN (${dag:singlequote}) AND state IN ('success', 'skipped', 'failed', 'up_for_retry', 'upstream_failed'))\n        SELECT $__timeGroupAlias(ts, '15m'),\n               CASE WHEN state = 'up_for_retry' OR (state = 'success' AND try_number > 1) THEN 'retried'\n                    ELSE state END AS metric, count(*) AS value\n        FROM t WHERE $__timeFilter(ts) GROUP BY 1, 2 ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#77EBE0"
+          },
+          "min": 0,
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 0,
+            "fillOpacity": 85,
+            "gradientMode": "none",
+            "showPoints": "auto",
+            "pointSize": 6,
+            "spanNulls": true,
+            "barAlignment": 0,
+            "lineInterpolation": "linear",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "insertNulls": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "success"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#41D4CF"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "skipped"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8A9A9E"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "retried"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E3B26B"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "failed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E8806F"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "upstream_failed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E8806F"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "table",
+      "title": "Component health",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 12,
+        "h": 10
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "Staging-Postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT layer AS \"Layer\", component AS \"Component\", status AS \"Status\",\n               to_char(last_activity, 'MM-DD HH24:MI:SS') AS \"Last activity\", detail AS \"Detail\"\n        FROM ops.v_component_health ORDER BY ord, component",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "–",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false,
+            "filterable": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 70
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "OK": {
+                        "color": "#41D4CF",
+                        "index": 0
+                      },
+                      "IDLE": {
+                        "color": "#8A9A9E",
+                        "index": 1
+                      },
+                      "WARN": {
+                        "color": "#E3B26B",
+                        "index": 2
+                      },
+                      "DOWN": {
+                        "color": "#E8806F",
+                        "index": 3
+                      },
+                      "STOPPED": {
+                        "color": "#8A9A9E",
+                        "index": 4
+                      },
+                      "success": {
+                        "color": "#41D4CF",
+                        "index": 5
+                      },
+                      "running": {
+                        "color": "#1692BF",
+                        "index": 6
+                      },
+                      "queued": {
+                        "color": "#77EBE0",
+                        "index": 7
+                      },
+                      "failed": {
+                        "color": "#E8806F",
+                        "index": 8
+                      },
+                      "up_for_retry": {
+                        "color": "#E3B26B",
+                        "index": 9
+                      },
+                      "skipped": {
+                        "color": "#8A9A9E",
+                        "index": 10
+                      },
+                      "BREACH": {
+                        "color": "#E8806F",
+                        "index": 11
+                      },
+                      "met": {
+                        "color": "#41D4CF",
+                        "index": 12
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Layer"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Component"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 220
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Last activity"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 115
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "table",
+      "title": "Airflow DAGs · scheduled or run in the window",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "Airflow-Meta"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 23,
+        "w": 12,
+        "h": 10
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "Airflow-Meta"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH r AS (SELECT dag_id, state, start_date, end_date FROM dag_run WHERE $__timeFilter(start_date)),\n        l AS (SELECT DISTINCT ON (dag_id) dag_id, state, start_date FROM dag_run ORDER BY dag_id, start_date DESC NULLS LAST)\n        SELECT d.dag_id AS \"DAG\", CASE WHEN d.is_paused THEN 'paused' ELSE 'active' END AS \"Schedule\",\n               count(r.*) AS \"Runs\", count(r.*) FILTER (WHERE r.state = 'success') AS \"OK\",\n               count(r.*) FILTER (WHERE r.state = 'failed') AS \"Failed\",\n               round(avg(extract(epoch FROM r.end_date - r.start_date)) FILTER (WHERE r.state = 'success')::numeric) AS \"Avg s\",\n               l.state AS \"Last state\", to_char(l.start_date, 'MM-DD HH24:MI') AS \"Last run\"\n        FROM dag d LEFT JOIN r ON r.dag_id = d.dag_id LEFT JOIN l ON l.dag_id = d.dag_id\n        WHERE d.is_active AND d.dag_id IN (${dag:singlequote})\n        GROUP BY d.dag_id, d.is_paused, l.state, l.start_date\n        HAVING count(r.*) > 0 OR max(d.schedule_interval) NOT IN ('null', '\"None\"')\n        ORDER BY \"Runs\" DESC, 1",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "–",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false,
+            "filterable": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "DAG"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 200
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open in Airflow",
+                    "url": "http://localhost:8080/dags/${__value.raw}/grid",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Schedule"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 80
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Runs"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 60
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "OK"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 55
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failed"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 65
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Avg s"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 65
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Last state"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 85
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Last run"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 95
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Last state"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "OK": {
+                        "color": "#41D4CF",
+                        "index": 0
+                      },
+                      "IDLE": {
+                        "color": "#8A9A9E",
+                        "index": 1
+                      },
+                      "WARN": {
+                        "color": "#E3B26B",
+                        "index": 2
+                      },
+                      "DOWN": {
+                        "color": "#E8806F",
+                        "index": 3
+                      },
+                      "STOPPED": {
+                        "color": "#8A9A9E",
+                        "index": 4
+                      },
+                      "success": {
+                        "color": "#41D4CF",
+                        "index": 5
+                      },
+                      "running": {
+                        "color": "#1692BF",
+                        "index": 6
+                      },
+                      "queued": {
+                        "color": "#77EBE0",
+                        "index": 7
+                      },
+                      "failed": {
+                        "color": "#E8806F",
+                        "index": 8
+                      },
+                      "up_for_retry": {
+                        "color": "#E3B26B",
+                        "index": 9
+                      },
+                      "skipped": {
+                        "color": "#8A9A9E",
+                        "index": 10
+                      },
+                      "BREACH": {
+                        "color": "#E8806F",
+                        "index": 11
+                      },
+                      "met": {
+                        "color": "#41D4CF",
+                        "index": 12
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failed"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#8A9A9E",
+                      "value": null
+                    },
+                    {
+                      "color": "#E8806F",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Schedule"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "active": {
+                        "color": "#41D4CF",
+                        "index": 0
+                      },
+                      "paused": {
+                        "color": "#8A9A9E",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "id": 12,
+      "type": "table",
+      "title": "Master DAG · retries, failures and task-SLA breaches",
+      "description": "Every non-successful attempt, every retry and every SLA breach, plus the enterprise build steps.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "Staging-Postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT to_char(logged_at, 'MM-DD HH24:MI:SS') AS \"When\", task_id AS \"Task\", try_number AS \"Try\",\n               state AS \"State\", round(duration_sec::numeric, 1) AS \"Seconds\",\n               CASE WHEN sla_breached THEN 'BREACH' ELSE 'met' END AS \"Task SLA\", left(error_msg, 140) AS \"Error\"\n        FROM ops.pipeline_task_log WHERE $__timeFilter(logged_at)\n          AND (state <> 'success' OR sla_breached OR try_number > 1 OR task_id LIKE 'enterprise.%')\n        ORDER BY logged_at DESC LIMIT 200",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "–",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false,
+            "filterable": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "When"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 110
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Task"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 215
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Try"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 45
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 85
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "OK": {
+                        "color": "#41D4CF",
+                        "index": 0
+                      },
+                      "IDLE": {
+                        "color": "#8A9A9E",
+                        "index": 1
+                      },
+                      "WARN": {
+                        "color": "#E3B26B",
+                        "index": 2
+                      },
+                      "DOWN": {
+                        "color": "#E8806F",
+                        "index": 3
+                      },
+                      "STOPPED": {
+                        "color": "#8A9A9E",
+                        "index": 4
+                      },
+                      "success": {
+                        "color": "#41D4CF",
+                        "index": 5
+                      },
+                      "running": {
+                        "color": "#1692BF",
+                        "index": 6
+                      },
+                      "queued": {
+                        "color": "#77EBE0",
+                        "index": 7
+                      },
+                      "failed": {
+                        "color": "#E8806F",
+                        "index": 8
+                      },
+                      "up_for_retry": {
+                        "color": "#E3B26B",
+                        "index": 9
+                      },
+                      "skipped": {
+                        "color": "#8A9A9E",
+                        "index": 10
+                      },
+                      "BREACH": {
+                        "color": "#E8806F",
+                        "index": 11
+                      },
+                      "met": {
+                        "color": "#41D4CF",
+                        "index": 12
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Seconds"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 80
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Task SLA"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 85
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "OK": {
+                        "color": "#41D4CF",
+                        "index": 0
+                      },
+                      "IDLE": {
+                        "color": "#8A9A9E",
+                        "index": 1
+                      },
+                      "WARN": {
+                        "color": "#E3B26B",
+                        "index": 2
+                      },
+                      "DOWN": {
+                        "color": "#E8806F",
+                        "index": 3
+                      },
+                      "STOPPED": {
+                        "color": "#8A9A9E",
+                        "index": 4
+                      },
+                      "success": {
+                        "color": "#41D4CF",
+                        "index": 5
+                      },
+                      "running": {
+                        "color": "#1692BF",
+                        "index": 6
+                      },
+                      "queued": {
+                        "color": "#77EBE0",
+                        "index": 7
+                      },
+                      "failed": {
+                        "color": "#E8806F",
+                        "index": 8
+                      },
+                      "up_for_retry": {
+                        "color": "#E3B26B",
+                        "index": 9
+                      },
+                      "skipped": {
+                        "color": "#8A9A9E",
+                        "index": 10
+                      },
+                      "BREACH": {
+                        "color": "#E8806F",
+                        "index": 11
+                      },
+                      "met": {
+                        "color": "#41D4CF",
+                        "index": 12
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "id": 13,
+      "type": "table",
+      "title": "Multi-fact query optimisation · drill-across aggregates vs raw facts",
+      "description": "Average latency of the benchmark queries E1–E4 (both variants return identical results).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "Staging-Postgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 33,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "Staging-Postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT replace(substr(query_name, 4), '_', ' ') AS \"Query\", left(query_name, 2) AS \"Id\",\n               max(avg_ms) FILTER (WHERE variant = 'base') AS \"Raw facts (ms)\",\n               max(avg_ms) FILTER (WHERE variant = 'opt') AS \"Optimised (ms)\",\n               round((max(avg_ms) FILTER (WHERE variant = 'base') / nullif(max(avg_ms) FILTER (WHERE variant = 'opt'), 0))::numeric, 1) AS \"Speed-up ×\",\n               max(runs) AS \"Runs\"\n        FROM ops.v_query_summary WHERE query_name LIKE 'E%' GROUP BY query_name ORDER BY 2",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "–",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false,
+            "filterable": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Query"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 270
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Id"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 45
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Raw facts (ms)"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Optimised (ms)"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Speed-up ×"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 100
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#8A9A9E",
+                      "value": null
+                    },
+                    {
+                      "color": "#77EBE0",
+                      "value": 2
+                    },
+                    {
+                      "color": "#41D4CF",
+                      "value": 10
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "id": 14,
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 42,
+        "w": 24,
+        "h": 2
+      },
+      "options": {
+        "mode": "html",
+        "content": "<div style='opacity:.6;font-size:11px;line-height:1.5'>Health rules: simulator thread DOWN after 2 min without heartbeat · mart WARN / DOWN at 15 / 30 min behind its newest staged data · stream WARN when &gt; 2% of the last hour's readings were rejected · master DAG WARN when a run exceeds the 480 s SLA · task SLA 120 s (sensors excluded) · retries 3 with exponential back-off from 20 s · Sources: ops.*, Airflow metadata DB</div>"
+      }
+    }
+  ]
+}

@@ -20,8 +20,9 @@ def iot_microbatch():
     def guard():
         from airflow.models import DagRun
         from airflow.utils.state import DagRunState
-        if DagRun.find(dag_id="dag_09_phase3_refresh", state=DagRunState.RUNNING):
-            return False                                   # a full refresh owns the warehouse
+        for owner in ("dag_09_phase3_refresh", "dag_11_enterprise_master"):
+            if DagRun.find(dag_id=owner, state=DagRunState.RUNNING):
+                return False                               # a full refresh / the master run owns the warehouse
         from src.ingestion import iot_microbatch as mb
         mb.init_ops()
         mb.register_feeds()
@@ -32,12 +33,12 @@ def iot_microbatch():
         from src.ingestion import iot_microbatch as mb
         return mb.run_microbatches(slices=SLICES, slice_rows=SLICE_ROWS, pause=PAUSE_SEC)
 
-    @task
+    @task(pool="duckdb_writer")                            # single DuckDB writer, shared with dag_11
     def transform_incremental():
         from src.transform import trace
         return trace.run_incremental()
 
-    @task
+    @task(pool="duckdb_writer")
     def publish_live():
         from src.transform import trace_mart
         return trace_mart.refresh_live()

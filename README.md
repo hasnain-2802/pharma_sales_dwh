@@ -339,3 +339,106 @@ overstock if utilisation > 85% or days of cover > 60.
 | FEFO Compliance Score | `mart.fefo`, `mart.carrier_otif` |
 
 Each IER dashboard starts with the same refresh row as Phase 1, read from `mart.refresh_status`.
+
+
+## Phase 4 — Enterprise Fact Constellation (bonus)
+
+The three marts share conformed dimensions (`dim_medicine`, `dim_date`, `dim_warehouse`, `dim_carrier`), so their
+eight facts form one **fact constellation**: demand (`fact_pharmacy_sale`, `fact_hospital_demand`), supply and stock
+(`fact_manufacturing`, `fact_shipment`, `fact_inventory_snapshot`) and cold-chain risk (`fact_sensor_reading`,
+`fact_thermal_exposure_hourly`, `fact_shipment_traceability`).
+
+```
+ realtime_sim (6 threads) ──► landing/  ──► dag_02 (files, */5)  ──┐
+   manufacturing · shipments      stream_feed/ ──► dag_10 (stream, */2) ─┤──► stg.*
+   warehouse · sales · iot · scenarios                                 │
+                                                                        ▼
+ dag_11_enterprise_master (*/10)   sensors ─► [sdi_mart] [ier_mart] ─► sense_p2_conformed ─► [trace_mart]
+                                    ─► sense_*_ready ─► [enterprise] repair → build → validate → publish → benchmark
+                                    ─► record_run_sla                          │
+                                                                               ▼
+                       mart.ent_*  ──►  360° Inventory Intelligence      ops.*  ──►  Data Engineering Observability
+```
+
+### Master workflow — `dag_11_enterprise_master` (every 10 minutes)
+
+* **Consolidation:** the per-mart builds (formerly `dag_03`/`dag_05`/`dag_08`) are task groups of one DAG.
+  Every DuckDB writer runs in the single-slot pool `duckdb_writer`, shared with `dag_10`, so the stream and the
+  master never fight over the DuckDB lock.
+* **Change detection:** each mart group starts with a short-circuit that runs the group only if its staging sources
+  received rows after the mart's last publish (`ops.batch_ingestion_log` vs the mart's refresh status).
+* **Cross-DAG sensors:** `wait_batch_ingestion_idle` (dag_02 idle, no settled file in `landing/`) and
+  `wait_stream_idle` (dag_10 idle).
+* **Cross-mart dependency sensors:** `sense_p2_conformed` holds the traceability build until P2 has published
+  `fact_shipment` (P3 joins it); `sense_sdi_ready`, `sense_ier_ready`, `sense_trace_ready` hold the enterprise build
+  until every mart has published the data that was staged when the run started (watermarks in `capture_watermark`).
+* **Retries and SLA:** 3 retries with exponential back-off (20 s → 5 min), 15-minute task timeout, 45-minute run
+  timeout, Airflow SLA of 18 minutes from the logical date, i.e. 8 minutes after the run starts, because a scheduled
+  run starts when its 10-minute interval closes (`ops.sla_miss_log`), a 120-second per-task duration
+  budget and a 480-second run SLA. Every attempt, retry, failure and breach is logged by callbacks to
+  `ops.pipeline_task_log`; `record_run_sla` writes one row per run to `ops.pipeline_run_log`.
+
+### Multi-fact query optimisation (drill-across)
+
+`src/transform/enterprise.py` aggregates each fact to the conformed grain (medicine × warehouse × day) in its own
+`ent_f_*` table and joins only those aggregates. Joining the raw facts would fan out (sale × every snapshot of its lot
+× every reading of its shipment). `validate_constellation` reconciles sales, released packs and stock back to the
+facts and checks that the raw and optimised variants return the same totals. Benchmarked in `ops.query_log`:
+
+| Query | Base (raw facts) | Optimised (aggregates) |
+|---|---|---|
+| E1 supply / demand / stock by medicine × month | ~230 ms | ~45 ms |
+| E2 warehouse × medicine position (cover, in-transit, risk) | ~105 ms | ~3 ms |
+| E3 warehouse stock vs cold-chain, daily | ~110 ms | ~17 ms |
+| E4 packs sold from lots received on excursion shipments | ~60 ms | ~3 ms |
+
+Early-arriving facts: telemetry can be loaded by the 2-minute stream before the shipment's delivery line reaches
+`fact_shipment`; `repair_late_links` links those readings to the medicine and carrier once the shipment is known.
+
+### 24/7 real-time simulation — `src/generator/realtime_sim.py`
+
+One process, one shared simulated world, one thread per source: **manufacturing** releases (favouring medicines with
+low network cover), **shipments** carrying released batches to the DC with the least stock, **warehouse** end-of-day lot
+snapshots (receipts become quarantined lots, picks follow sales FEFO), **sales** (pharmacy transactions picked from
+real lots, lost when a medicine has no stock; hospital demand at each month rollover), **iot** (transit telemetry for
+every shipment on the road + hourly cold-room loggers, 0.2% deliberately malformed), **scenarios** (demand surges,
+cold-room failures, refrigerated-carrier degradation). A supervisor thread restarts a crashed stream and writes
+heartbeats to `ops.sim_heartbeat`.
+
+```bash
+docker compose --profile sim up -d simulator        # start (one simulated day every 5 minutes)
+docker compose logs -f simulator                    # watch
+docker compose stop simulator                       # stop (buffers are flushed)
+SIM_DAY_SECONDS=60 docker compose --profile sim up -d simulator   # faster clock
+```
+
+The clock starts the day after the last staged warehouse snapshot. Files are named `*_rt_*.csv`. Switch on
+`dag_02_ingestion`, `dag_10_iot_microbatch` and `dag_11_enterprise_master`. Do not run the Phase 1–3 refresh
+DAGs (06/07/09) while the simulator runs: both continue the same id sequences.
+
+### Dashboards
+
+| Dashboard | Question | Source |
+|---|---|---|
+| Carrier OTIF & Freight Cost Efficiency | Which carriers deliver OTIF, what does a successful delivery cost, where should volume move? | `mart.p3_carrier_month` |
+| Cold-Chain Excursion Heatmaps | Where and when do temperatures leave the safe range, and which batches must be quarantined? | `mart.p3_zone_hour`, `p3_zone_month`, `p3_vehicle_month`, `p3_excursions` |
+| 360° Inventory Intelligence | Where will we run short, lose stock to expiry or ship compromised product, and what first? | `mart.ent_net_day`, `ent_wh_day`, `ent_position` |
+| Data Engineering Observability | Is every component healthy right now (generator, ingestion, marts, constellation, DAGs)? | `ops.*`, Airflow metadata DB (datasource `Airflow-Meta`) |
+
+All four share one layout (header, 4 KPI tiles with context line and trend, 2 × 2 charts, drill-down tables,
+definitions), one palette and cross-links (top bar, and clickable carrier / medicine / warehouse / DAG cells).
+They are generated by `scripts/build_dashboards.py`. The BI boards' default time windows are fitted to the data
+when the script runs; re-run it after the simulator has moved the clock forward a few weeks:
+
+```bash
+python scripts/build_dashboards.py     # Grafana reloads the files within ~10 s
+```
+
+### Reset to before Phase 4
+
+```bash
+docker compose stop simulator
+docker compose exec -T postgres pg_restore -U airflow -d staging --clean --if-exists < data/backups/staging_pre_phase4.dump
+cp data/backups/sdi_pre_phase4.duckdb data/warehouse/sdi.duckdb
+rm -f data/landing/*_rt_* data/stream_feed/*_rt_*
+```

@@ -1,4 +1,5 @@
 import os
+import time
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -57,9 +58,17 @@ def dk(x):
 
 
 @contextmanager
-def connect():
+def connect(retries=12, wait=5):
+    """DuckDB allows one writer process: wait and retry on a lock instead of failing the task."""
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    con = duckdb.connect(str(DB_PATH))
+    for attempt in range(retries):
+        try:
+            con = duckdb.connect(str(DB_PATH))
+            break
+        except duckdb.IOException:
+            if attempt == retries - 1:
+                raise
+            time.sleep(wait)
     try:
         yield con
     finally:

@@ -44,7 +44,8 @@ services:
     command: >
       bash -c "airflow db migrate &&
       airflow users create --username admin --password admin
-      --firstname Admin --lastname User --role Admin --email admin@example.com"
+      --firstname Admin --lastname User --role Admin --email admin@example.com &&
+      airflow pools set duckdb_writer 1 'Single DuckDB writer (dag_10 stream + dag_11 master)'"
 
   airflow-webserver:
     <<: *airflow-common
@@ -64,6 +65,18 @@ services:
     working_dir: /opt/airflow
     ports:
       - "8001:8000"
+    restart: unless-stopped
+
+  # Phase 4: 24/7 multi-threaded operations simulator (opt-in):  docker compose --profile sim up -d simulator
+  simulator:
+    <<: *airflow-common
+    profiles: ["sim"]
+    command: python -m src.generator.realtime_sim
+    working_dir: /opt/airflow
+    environment:
+      <<: *airflow-env
+      SIM_DAY_SECONDS: "${SIM_DAY_SECONDS:-300}"
+      SIM_FLUSH_SEC: "${SIM_FLUSH_SEC:-60}"
     restart: unless-stopped
 
   grafana:
