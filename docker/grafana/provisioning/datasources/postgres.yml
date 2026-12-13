@@ -14,3 +14,17 @@ datasources:
       postgresVersion: 1500
     isDefault: true
     editable: true
+  - name: Airflow-Meta
+    uid: Airflow-Meta
+    type: postgres
+    access: proxy
+    url: postgres:5432
+    database: airflow
+    user: airflow
+    secureJsonData:
+      password: airflow
+    jsonData:
+      sslmode: disable
+      postgresVersion: 1500
+    isDefault: false
+    editable: true

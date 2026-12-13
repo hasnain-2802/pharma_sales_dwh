@@ -203,8 +203,15 @@ def publish_trace_mart(append_status=True):
     if append_status:
         st.to_sql("p3_refresh_status", eng, schema="mart", if_exists="append", index=False)
     else:
-        st["published_at"] = pd.Timestamp.now()
-        st.to_sql("p3_live_status", eng, schema="mart", if_exists="replace", index=False)
+        # Rewrite rows in place: ops.v_mart_freshness / v_component_health depend on this table, so it
+        # must never be dropped (to_sql if_exists="replace" would DROP it and fail).
+        from sqlalchemy import inspect
+        if inspect(eng).has_table("p3_live_status", schema="mart"):
+            with eng.begin() as c:
+                c.execute(text("DELETE FROM mart.p3_live_status"))
+                st.to_sql("p3_live_status", c, schema="mart", if_exists="append", index=False)
+        else:
+            st.to_sql("p3_live_status", eng, schema="mart", if_exists="append", index=False)
     return out
 
 
